@@ -1,0 +1,357 @@
+/* ------------------------------------------------------------------
+   terminal.js — the shell.
+
+   Output is appended as escaped HTML fragments; the only thing the
+   caller ever injects is text it produced itself, and everything that
+   comes from the input line goes through esc().
+   ------------------------------------------------------------------ */
+
+import {
+  PROFILE, PROJECTS, CONTACT,
+  TREE, resolvePath, nodeAt, isDir, readFile, pathString,
+} from './fs.js';
+
+const BOOT_AT = Date.now();
+
+export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}) {
+  body.innerHTML = `<div class="term"><div class="term__out"></div></div>`;
+  const term = body.querySelector('.term');
+  const out = body.querySelector('.term__out');
+
+  let cwd = ['home', 'radiel'];
+  const history = [];
+  let hIndex = -1;
+  let input = null;
+
+  /* ---- output helpers --------------------------------------------- */
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function write(html = '') {
+    const line = document.createElement('div');
+    line.className = 'term__line';
+    line.innerHTML = html;
+    out.appendChild(line);
+  }
+  const print = (text = '', cls = '') =>
+    String(text).split('\n').forEach((l) =>
+      write(cls ? `<span class="${cls}">${esc(l)}</span>` : esc(l)));
+
+  const scroll = () => { body.scrollTop = body.scrollHeight; };
+
+  /* ---- the prompt -------------------------------------------------- */
+
+  function prompt() {
+    const row = document.createElement('div');
+    row.className = 'term__row';
+    row.innerHTML =
+      `<span class="term__ps1">${esc(PROFILE.user)}<b>@</b>${esc(PROFILE.host)} ` +
+      `<span class="c-accent">${esc(pathString(cwd))}</span> $</span>`;
+
+    const field = document.createElement('input');
+    field.className = 'term__input';
+    field.type = 'text';
+    field.autocomplete = 'off';
+    field.spellcheck = false;
+    field.setAttribute('aria-label', 'Terminal input');
+
+    row.appendChild(field);
+    out.appendChild(row);
+    input = field;
+    field.focus({ preventScroll: true });
+    scroll();
+
+    field.addEventListener('keydown', onKey);
+  }
+
+  function onKey(e) {
+    const field = e.currentTarget;
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const raw = field.value;
+      field.disabled = true;
+      field.removeEventListener('keydown', onKey);
+      // freeze the entered line as plain text
+      field.replaceWith(Object.assign(document.createElement('span'), { textContent: raw }));
+      if (raw.trim()) {
+        history.push(raw);
+        hIndex = history.length;
+      }
+      run(raw);
+      prompt();
+      return;
+    }
+
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!history.length) return;
+      hIndex = Math.max(0, hIndex - 1);
+      field.value = history[hIndex] ?? '';
+      return;
+    }
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      hIndex = Math.min(history.length, hIndex + 1);
+      field.value = history[hIndex] ?? '';
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      complete(field);
+      return;
+    }
+
+    if (e.key === 'l' && e.ctrlKey) {
+      e.preventDefault();
+      out.replaceChildren();
+      prompt();
+    }
+  }
+
+  /* ---- tab completion --------------------------------------------- */
+
+  function complete(field) {
+    const text = field.value;
+    const parts = text.split(/\s+/);
+    const last = parts[parts.length - 1] ?? '';
+
+    const pool = parts.length <= 1
+      ? Object.keys(CMDS)
+      : listNames(last);
+
+    const stem = parts.length <= 1 ? last : last.split('/').pop();
+    const hits = pool.filter((n) => n.startsWith(stem));
+
+    if (hits.length === 1) {
+      const head = last.slice(0, last.length - stem.length);
+      parts[parts.length - 1] = head + hits[0];
+      field.value = parts.join(' ');
+    } else if (hits.length > 1) {
+      print(hits.join('   '), 'c-dim');
+      scroll();
+    }
+  }
+
+  function listNames(partial) {
+    const dirPart = partial.includes('/') ? partial.slice(0, partial.lastIndexOf('/')) : '.';
+    const node = nodeAt(resolvePath(cwd, dirPart || '/'));
+    return isDir(node) ? Object.keys(node) : [];
+  }
+
+  /* ---- commands ---------------------------------------------------- */
+
+  const CMDS = {
+    help: () => {
+      print('Commands', 'c-head');
+      const groups = [
+        ['moving around', 'ls  cd  pwd  cat  tree'],
+        ['this site', 'about  projects  notes  contact  open'],
+        ['the system', 'whoami  uname  neofetch  uptime  date  theme  reboot'],
+        ['the shell', 'echo  history  clear  help  exit'],
+      ];
+      for (const [label, cmds] of groups) {
+        write(`  <span class="c-dim">${esc(label.padEnd(16))}</span>${esc(cmds)}`);
+      }
+      print('');
+      print('Tab completes. Up/Down walks history. Ctrl+L clears.', 'c-dim');
+    },
+
+    ls: (args) => {
+      const target = args[0] ?? '.';
+      const node = nodeAt(resolvePath(cwd, target));
+      if (node === undefined) return print(`ls: ${target}: no such file or directory`, 'c-err');
+      if (!isDir(node)) return print(target);
+      const names = Object.keys(node);
+      if (!names.length) return print('(empty)', 'c-dim');
+      for (const n of names) {
+        const dir = isDir(node[n]);
+        write(dir
+          ? `<span class="c-accent">${esc(n)}/</span>`
+          : esc(n));
+      }
+    },
+
+    tree: () => {
+      const walk = (node, prefix = '') => {
+        const keys = Object.keys(node);
+        keys.forEach((k, i) => {
+          const last = i === keys.length - 1;
+          const branch = last ? '└─ ' : '├─ ';
+          const dir = isDir(node[k]);
+          write(`<span class="c-dim">${esc(prefix + branch)}</span>` +
+                (dir ? `<span class="c-accent">${esc(k)}/</span>` : esc(k)));
+          if (dir) walk(node[k], prefix + (last ? '   ' : '│  '));
+        });
+      };
+      walk(TREE);
+    },
+
+    cd: (args) => {
+      const target = args[0] ?? '~';
+      const parts = resolvePath(cwd, target);
+      const node = nodeAt(parts);
+      if (node === undefined) return print(`cd: ${target}: no such file or directory`, 'c-err');
+      if (!isDir(node)) return print(`cd: ${target}: not a directory`, 'c-err');
+      cwd = parts;
+    },
+
+    pwd: () => print(pathString(cwd)),
+
+    cat: (args) => {
+      if (!args.length) return print('cat: give it a file', 'c-err');
+      for (const a of args) {
+        const node = nodeAt(resolvePath(cwd, a));
+        if (node === undefined) { print(`cat: ${a}: no such file or directory`, 'c-err'); continue; }
+        if (isDir(node)) { print(`cat: ${a}: is a directory`, 'c-err'); continue; }
+        print(readFile(node));
+      }
+    },
+
+    about: () => { openApp?.('about'); print('Opening About…', 'c-dim'); },
+    notes: () => { openApp?.('notes'); print('Opening Notes…', 'c-dim'); },
+
+    projects: () => {
+      print('Projects', 'c-head');
+      for (const p of PROJECTS) {
+        write(`  <span class="c-accent">${esc(p.name.padEnd(14))}</span>` +
+              `<span class="c-dim">${esc(p.year)}  ${esc(p.status.padEnd(9))}</span>${esc(p.desc)}`);
+      }
+      print('');
+      print('`open projects` for the window version.', 'c-dim');
+    },
+
+    contact: () => {
+      print('Contact', 'c-head');
+      for (const [k, href, label] of CONTACT) {
+        write(href
+          ? `  <span class="c-dim">${esc(k.padEnd(11))}</span><a href="${esc(href)}" target="_blank" rel="noreferrer noopener">${esc(label)}</a>`
+          : `  <span class="c-dim">${esc(k.padEnd(11))}</span>${esc(label)}`);
+      }
+    },
+
+    open: (args) => {
+      const name = (args[0] ?? '').toLowerCase();
+      const known = ['about', 'projects', 'notes', 'settings', 'terminal'];
+      if (!known.includes(name)) {
+        return print(`open: pick one of ${known.join(', ')}`, 'c-err');
+      }
+      openApp?.(name);
+      print(`Opening ${name}…`, 'c-dim');
+    },
+
+    whoami: () => print(PROFILE.user),
+
+    uname: (args) => print(args.includes('-a')
+      ? `${PROFILE.kernel} ${PROFILE.host} web x86_64`
+      : 'radiel'),
+
+    uptime: () => {
+      const s = Math.floor((Date.now() - BOOT_AT) / 1000);
+      const m = Math.floor(s / 60);
+      print(`up ${m}m ${s % 60}s, 1 user, load average: 0.02 0.01 0.00`);
+    },
+
+    date: () => print(new Date().toString()),
+
+    echo: (args) => print(args.join(' ')),
+
+    history: () => history.forEach((h, i) =>
+      write(`<span class="c-dim">${String(i + 1).padStart(4)}</span>  ${esc(h)}`)),
+
+    clear: () => { out.replaceChildren(); },
+
+    theme: (args) => {
+      const name = args[0];
+      const all = ['aurora', 'ember', 'slate'];
+      if (!name) return print(`theme: ${getTheme?.() ?? 'aurora'}  (options: ${all.join(', ')})`);
+      if (!all.includes(name)) return print(`theme: unknown theme "${name}"`, 'c-err');
+      setTheme?.(name);
+      print(`theme set to ${name}`, 'c-accent');
+    },
+
+    neofetch: () => {
+      const art = [
+        '    ◆    ',
+        '   ◆◆◆   ',
+        '  ◆◆◆◆◆  ',
+        ' ◆◆◆◆◆◆◆ ',
+        '  ◆◆◆◆◆  ',
+        '   ◆◆◆   ',
+        '    ◆    ',
+      ].join('\n');
+      const info = [
+        [`${PROFILE.user}@${PROFILE.host}`, ''],
+        ['OS', 'radiel-os (web)'],
+        ['Kernel', PROFILE.kernel],
+        ['Shell', PROFILE.shell],
+        ['Theme', getTheme?.() ?? 'aurora'],
+        ['Resolution', `${window.innerWidth}x${window.innerHeight}`],
+        ['Uptime', `${Math.floor((Date.now() - BOOT_AT) / 1000)}s`],
+      ];
+      const el = document.createElement('div');
+      el.className = 'fetch';
+      el.innerHTML =
+        `<pre class="fetch__art">${esc(art)}</pre>` +
+        `<div class="fetch__info">` +
+        info.map(([k, v]) => v
+          ? `<div><b>${esc(k)}</b>: ${esc(v)}</div>`
+          : `<div class="c-accent">${esc(k)}</div><div class="c-dim">${'─'.repeat(k.length)}</div>`).join('') +
+        `</div>`;
+      out.appendChild(el);
+    },
+
+    reboot: () => {
+      print('Rebooting…', 'c-warn');
+      setTimeout(() => reboot?.(), 350);
+    },
+
+    exit: () => print('Close the window — this shell has nowhere else to go.', 'c-dim'),
+
+    sudo: (args) => args.length
+      ? print(`${PROFILE.user} is not in the sudoers file. This incident has been noted and immediately forgotten.`, 'c-warn')
+      : print('usage: sudo <command>', 'c-err'),
+  };
+
+  // aliases
+  CMDS.ll = CMDS.ls;
+  CMDS.cls = CMDS.clear;
+  CMDS.fetch = CMDS.neofetch;
+  CMDS['?'] = CMDS.help;
+
+  function run(raw) {
+    const line = raw.trim();
+    if (!line) return;
+    const [name, ...args] = line.split(/\s+/);
+    const cmd = CMDS[name];
+    if (!cmd) {
+      print(`${name}: command not found. Try \`help\`.`, 'c-err');
+      return;
+    }
+    try {
+      cmd(args);
+    } catch (err) {
+      print(`${name}: ${err}`, 'c-err');
+    }
+  }
+
+  /* ---- first paint ------------------------------------------------- */
+
+  write(`<span class="c-head">radiel-os</span> <span class="c-dim">${esc(PROFILE.kernel)}</span>`);
+  print('Type `help` for the command list, or `neofetch` if you like that sort of thing.', 'c-dim');
+  print('');
+  prompt();
+
+  // Clicking anywhere in the pane returns the caret to the live input.
+  const refocus = (e) => {
+    if (e.target.closest('a')) return;
+    if (window.getSelection()?.toString()) return;
+    input?.focus({ preventScroll: true });
+  };
+  term.addEventListener('pointerup', refocus);
+
+  return () => term.removeEventListener('pointerup', refocus);
+}

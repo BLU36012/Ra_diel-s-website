@@ -1,0 +1,348 @@
+/* ------------------------------------------------------------------
+   THE STAGE — loading screen and intro transition.
+
+   Everything here keys off one attribute on .stage:
+
+     [data-phase="loading"]  flat gradient only, nothing interactive
+     [data-phase="idle"]     field fades in, hint line appears
+     [data-phase="play"]     first intro line
+     [data-phase="final"]    second intro line
+     [data-phase="open"]     wordmark + shade + Enter button
+     [data-phase="static"]   the whole "open" look, no animation (reduced motion)
+
+   and one flag:
+
+     [data-leaving]          black curtain over everything, then unmount
+
+   No element animates itself. Phases move, CSS transitions do the rest,
+   so the sequence can be skipped at any point without leaving half-states.
+   ------------------------------------------------------------------ */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  overflow: hidden;
+  color: var(--text);
+  background: var(--void);
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.stage[data-phase="loading"] { cursor: default; }
+.stage[data-phase="open"],
+.stage[data-phase="static"] { cursor: pointer; }
+.stage[hidden] { display: none; }
+
+/* ---- layers ------------------------------------------------------ */
+
+.stage__base,
+.stage__field,
+.stage__grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Painted before any script runs, so the first frame is never white. */
+.stage__base {
+  background:
+    radial-gradient(120% 90% at 50% 110%, var(--field-c) 0%, transparent 62%),
+    linear-gradient(180deg, var(--field-a) 0%, var(--field-b) 100%);
+}
+
+/* The animated aurora. Held at 0 until the first frame is actually drawn. */
+.stage__field {
+  opacity: 0;
+  transition: opacity 1.1s var(--ease);
+}
+.stage[data-phase="loading"] .stage__field { opacity: 0; }
+
+.stage__grain {
+  pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% 50%, transparent 40%, rgb(2 4 10 / .55) 100%);
+}
+
+/* ---- intro copy --------------------------------------------------- */
+
+.stage__copy {
+  position: absolute;
+  inset: auto 0 clamp(26px, 7vh, 72px) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 2.4vh, 26px);
+  pointer-events: none;
+  transition: transform 1.2s var(--ease);
+}
+
+/* Once the Enter button takes the bottom, the copy steps up out of its way. */
+.stage[data-phase="open"] .stage__copy {
+  transform: translateY(clamp(-108px, -11vh, -74px));
+}
+
+.stage__intro {
+  margin: 0;
+  max-width: min(36em, 86vw);
+  text-align: center;
+  font-family: var(--font-title);
+  font-style: italic;
+  font-size: clamp(17px, 2.5vh, 25px);
+  line-height: 1.75;
+  letter-spacing: .01em;
+  color: color-mix(in srgb, var(--text) 94%, transparent);
+  text-shadow: 0 1px 14px rgb(4 8 20 / .85);
+  opacity: 0;
+  transition: opacity 1s var(--ease);
+}
+.stage__intro > span {
+  display: block;
+  opacity: 0;
+  transition: opacity 1.1s var(--ease);
+}
+
+.stage__hint {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(11px, 1.5vh, 13px);
+  letter-spacing: .34em;
+  text-indent: .34em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--accent) 78%, var(--text));
+  text-shadow: 0 1px 10px rgb(4 8 20 / .9);
+  opacity: 0;
+  transition: opacity .9s var(--ease);
+}
+
+/* The three marks double as a progress read-out: one lights per phase. */
+.stage__marks {
+  display: flex;
+  gap: 18px;
+  opacity: 0;
+  transition: opacity .8s var(--ease);
+}
+.stage__mark {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--text) 26%, transparent);
+  transition: color .7s var(--ease), transform .7s var(--ease);
+  transform-origin: 50% 50%;
+  animation: mark-drift 3.4s ease-in-out infinite;
+}
+.stage__mark:nth-child(2) { animation-delay: .35s; }
+.stage__mark:nth-child(3) { animation-delay: .7s; }
+.stage__mark svg { width: 100%; height: 100%; }
+
+.stage__mark[data-state="lit"] {
+  color: var(--accent);
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 55%, transparent));
+  animation: mark-lit .7s var(--ease);
+}
+
+@keyframes mark-drift {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-3px) rotate(8deg); }
+}
+@keyframes mark-lit {
+  0%   { transform: scale(.7); opacity: .4; }
+  55%  { transform: scale(1.18); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Phase -> what is visible. */
+.stage[data-phase="idle"]   .stage__hint,
+.stage[data-phase="play"]   .stage__hint,
+.stage[data-phase="final"]  .stage__hint { opacity: 1; }
+
+.stage[data-phase="idle"]   .stage__marks,
+.stage[data-phase="play"]   .stage__marks,
+.stage[data-phase="final"]  .stage__marks { opacity: 1; }
+
+.stage[data-phase="play"]  .stage__intro,
+.stage[data-phase="final"] .stage__intro,
+.stage[data-phase="open"]  .stage__intro { opacity: 1; }
+
+.stage[data-phase="play"]  .stage__intro > span:first-child,
+.stage[data-phase="final"] .stage__intro > span,
+.stage[data-phase="open"]  .stage__intro > span { opacity: 1; }
+
+.stage[data-phase="open"] .stage__hint,
+.stage[data-phase="open"] .stage__marks { opacity: 0; }
+
+.stage[data-phase="static"] .stage__copy { display: none; }
+
+/* ---- title block, revealed on open -------------------------------- */
+
+.stage__title {
+  position: absolute;
+  top: clamp(56px, 12vh, 132px);
+  right: clamp(22px, 7vw, 110px);
+  max-width: min(26em, 44vw);
+  text-align: right;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 1.4s var(--ease) .35s, transform 1.4s var(--ease) .35s;
+}
+
+.stage__wordmark {
+  margin: 0 0 .5em;
+  font-family: var(--font-title);
+  font-size: clamp(34px, 7vw, 76px);
+  font-weight: 400;
+  letter-spacing: .22em;
+  text-indent: .22em;
+  line-height: 1;
+  color: var(--text);
+  text-shadow:
+    0 0 24px color-mix(in srgb, var(--accent) 35%, transparent),
+    0 2px 18px rgb(4 8 20 / .8);
+}
+
+.stage__outro {
+  margin: 0;
+  font-family: var(--font-title);
+  font-style: italic;
+  font-size: clamp(14px, 1.9vh, 19px);
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+.stage__outro > span { display: block; }
+
+.stage[data-phase="open"]   .stage__title,
+.stage[data-phase="static"] .stage__title {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---- bottom shade + Enter ----------------------------------------- */
+
+.stage__shade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 30vh;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgb(4 8 20 / .72));
+  opacity: 0;
+  transition: opacity 1s var(--ease) .7s;
+}
+.stage[data-phase="open"]   .stage__shade,
+.stage[data-phase="static"] .stage__shade { opacity: 1; }
+
+.stage__enter {
+  position: absolute;
+  bottom: clamp(30px, 7vh, 72px);
+  left: 50%;
+  transform: translate(-50%, 10px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 26px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s var(--ease) 1.15s, transform 1s var(--ease) 1.15s;
+}
+.stage[data-phase="open"]   .stage__enter,
+.stage[data-phase="static"] .stage__enter {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.stage__enterLabel {
+  font-family: var(--font-title);
+  font-size: clamp(18px, 2.4vh, 24px);
+  letter-spacing: .36em;
+  text-indent: .36em;
+  text-shadow: 0 1px 12px rgb(4 8 20 / .9);
+}
+.stage__enterTip {
+  font-size: 11px;
+  letter-spacing: .22em;
+  text-indent: .22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text-dim) 85%, transparent);
+}
+
+/* A thin rule that draws itself under the label. */
+.stage__enter::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 0;
+  height: 1px;
+  background: var(--accent);
+  transform: translateX(-50%);
+  transition: width .5s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .stage__enter:hover { transform: translate(-50%, -3px); }
+  .stage__enter:hover::after { width: 72%; }
+}
+
+/* ---- skip: off-screen until keyboard focus finds it ---------------- */
+
+.stage__skip {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: rgb(4 8 20 / .78);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  transform: translateY(-220%);
+  transition: transform .25s var(--ease);
+}
+.stage__skip:focus-visible { transform: none; }
+
+/* ---- the exit transition ------------------------------------------ */
+
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--void);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .7s var(--ease);
+}
+.stage[data-leaving]::after { opacity: 1; }
+.stage[data-leaving] { cursor: default; }
+
+/* ---- narrow screens ------------------------------------------------ */
+
+@media (max-width: 720px) {
+  .stage__title {
+    top: auto;
+    bottom: 30vh;
+    left: 20px;
+    right: 20px;
+    max-width: none;
+    text-align: center;
+  }
+  .stage__intro { font-size: clamp(15px, 2vh, 18px); }
+}
+
+/* ---- reduced motion ------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .stage__mark { animation: none; }
+  .stage__mark[data-state="lit"] { animation: none; }
+  .stage *,
+  .stage::after { transition-duration: .01ms !important; }
+}

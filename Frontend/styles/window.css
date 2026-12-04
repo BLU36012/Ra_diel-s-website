@@ -1,0 +1,157 @@
+/* ------------------------------------------------------------------
+   Window chrome. One .window per open app; the window manager only
+   ever sets inline position/size and toggles these classes.
+   ------------------------------------------------------------------ */
+
+.windows {
+  position: absolute;
+  inset: 0 0 var(--taskbar-h) 0;
+  pointer-events: none;
+}
+.windows > * { pointer-events: auto; }
+
+.window {
+  position: absolute;
+  min-width: 300px;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--ink) 96%, transparent);
+  box-shadow: var(--shadow-win);
+  animation: win-in .2s var(--ease);
+}
+
+@keyframes win-in {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to   { opacity: 1; transform: none; }
+}
+
+.window.minimized { display: none; }
+
+.window.maximized {
+  left: 0 !important;
+  top: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: 0;
+  border-width: 0 0 1px;
+}
+
+.window.inactive {
+  box-shadow: 0 10px 30px -14px rgb(0 0 0 / .7);
+  border-color: var(--line-soft);
+}
+.window.inactive .window__bar { background: var(--ink-2); }
+.window.inactive .window__title { color: var(--text-mute); }
+
+/* ---- title bar ---------------------------------------------------- */
+
+.window__bar {
+  flex: none;
+  height: 36px;
+  padding: 0 7px 0 13px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: move;
+  touch-action: none;
+  border-bottom: 1px solid var(--line-soft);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent-2) 18%, var(--ink-2)) 0%,
+    var(--ink-2) 100%
+  );
+}
+.window.maximized .window__bar { cursor: default; }
+
+.window__dot {
+  flex: none;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 7px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.window.inactive .window__dot { background: var(--text-mute); box-shadow: none; }
+
+.window__title {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.window__btn {
+  flex: none;
+  width: 26px; height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-dim);
+  font: 600 13px/1 var(--font-mono);
+  cursor: pointer;
+  transition: background .15s var(--ease), color .15s var(--ease);
+}
+.window__btn:hover { background: color-mix(in srgb, var(--text) 14%, transparent); color: var(--text); }
+.window__btn.is-close:hover { background: #c1384a; color: #fff; }
+
+/* ---- body --------------------------------------------------------- */
+
+.window__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--ink);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.window__body::-webkit-scrollbar { width: 10px; height: 10px; }
+.window__body::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 99px;
+  border: 3px solid var(--ink);
+}
+
+/* ---- resize grip -------------------------------------------------- */
+
+.window__grip {
+  position: absolute;
+  right: 0; bottom: 0;
+  width: 16px; height: 16px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background:
+    linear-gradient(135deg, transparent 52%, var(--line) 52% 60%, transparent 60%,
+                            transparent 72%, var(--line) 72% 80%, transparent 80%);
+}
+.window.maximized .window__grip { display: none; }
+
+/* ---- small screens: windows go full-bleed ------------------------- */
+
+@media (max-width: 640px) {
+  .window {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 0;
+    border-width: 0;
+  }
+  .window__bar { cursor: default; }
+  .window__btn.is-max,
+  .window__grip { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window { animation: none; }
+}
