@@ -38,6 +38,11 @@
   display: grid;
   gap: 8px;
   z-index: 1;
+  /* fill a column, then start the next one — like a real desktop,
+     so the icons never run under the taskbar on a short window */
+  grid-auto-flow: column;
+  grid-template-rows: repeat(auto-fill, 88px);
+  max-height: calc(100% - 110px);
 }
 
 .dicon {
@@ -243,8 +248,11 @@
 
 @media (max-width: 640px) {
   .desktop__icons {
+    grid-auto-flow: row;
+    grid-template-rows: none;
     grid-template-columns: repeat(auto-fill, 84px);
     width: calc(100% - 40px);
+    max-height: none;
   }
   .dicon { width: 84px; }
   .taskbar__start span { display: none; }

@@ -1,8 +1,9 @@
-# RADIEL — frontend
+# Ryan Wang — frontend
 
-A single-page desktop environment: a cinematic loading sequence that hands off
-to a windowed OS-style shell. No framework, no build step, no backend. Open
-`index.html` through any static server and it runs.
+A personal site wearing a desktop environment: a cinematic loading sequence
+that hands off to a windowed OS-style shell holding the About, Projects,
+Experience, Notes, Terminal and Settings windows. No framework, no build step,
+no backend. Open `index.html` through any static server and it runs.
 
 ```
 python -m http.server 8777     # then http://127.0.0.1:8777/
@@ -25,6 +26,7 @@ scripts/
   stage.js              loading-screen phase machine
   wm.js                 window manager
   fs.js                 site content, shaped as a filesystem
+                        (profile, education, experience, projects, notes)
   terminal.js           the shell
   apps.js               windowed apps
   main.js               wiring
@@ -83,7 +85,9 @@ the start menu, from Settings, or with `reboot` in the terminal.
   clears. Ctrl+` opens a new one from anywhere.
 - **Content** — everything readable lives in `scripts/fs.js`, in one shape.
   The About window and `cat ~/about.txt` read the same object, so the GUI and
-  the shell cannot drift apart.
+  the shell cannot drift apart. Adding a project means adding one entry to
+  `PROJECTS`; the card grid, `projects <slug>` and `~/projects/<slug>.txt`
+  all follow from it.
 
 Below 640px windows go full-bleed and the chrome collapses; the whole thing
 degrades to a normal mobile app.

@@ -7,7 +7,7 @@
    ------------------------------------------------------------------ */
 
 import {
-  PROFILE, PROJECTS, CONTACT,
+  PROFILE, PROJECTS, EXPERIENCE, EDUCATION, ACTIVITIES, CONTACT, HOME,
   TREE, resolvePath, nodeAt, isDir, readFile, pathString,
 } from './fs.js';
 
@@ -18,7 +18,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
   const term = body.querySelector('.term');
   const out = body.querySelector('.term__out');
 
-  let cwd = ['home', 'radiel'];
+  let cwd = [...HOME];
   const history = [];
   let hIndex = -1;
   let input = null;
@@ -149,7 +149,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
       print('Commands', 'c-head');
       const groups = [
         ['moving around', 'ls  cd  pwd  cat  tree'],
-        ['this site', 'about  projects  notes  contact  open'],
+        ['this site', 'about  projects  experience  education  notes  contact  resume  open'],
         ['the system', 'whoami  uname  neofetch  uptime  date  theme  reboot'],
         ['the shell', 'echo  history  clear  help  exit'],
       ];
@@ -214,14 +214,54 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
     about: () => { openApp?.('about'); print('Opening About…', 'c-dim'); },
     notes: () => { openApp?.('notes'); print('Opening Notes…', 'c-dim'); },
 
-    projects: () => {
+    projects: (args) => {
+      const pick = (args[0] ?? '').toLowerCase();
+      if (pick) {
+        const p = PROJECTS.find((x) => x.slug === pick || x.name.toLowerCase() === pick);
+        if (!p) return print(`projects: no project called "${pick}"`, 'c-err');
+        print(`${p.name} (${p.year}) — ${p.status}`, 'c-head');
+        print('');
+        print(p.desc);
+        if (p.detail?.length) { print(''); p.detail.forEach((d) => print(`  - ${d}`)); }
+        print('');
+        print(`tags: ${p.tags.join(', ')}`, 'c-dim');
+        if (p.repo) {
+          write(`<span class="c-dim">repo: </span>` +
+                `<a href="${esc(p.repo)}" target="_blank" rel="noreferrer noopener">${esc(p.repo)}</a>`);
+        }
+        return;
+      }
       print('Projects', 'c-head');
       for (const p of PROJECTS) {
-        write(`  <span class="c-accent">${esc(p.name.padEnd(14))}</span>` +
-              `<span class="c-dim">${esc(p.year)}  ${esc(p.status.padEnd(9))}</span>${esc(p.desc)}`);
+        write(`  <span class="c-accent">${esc(p.slug.padEnd(16))}</span>` +
+              `<span class="c-dim">${esc(p.year)}  ${esc(p.status.padEnd(11))}</span>${esc(p.desc)}`);
       }
       print('');
-      print('`open projects` for the window version.', 'c-dim');
+      print('`projects <name>` for one of them, `open projects` for the window version.', 'c-dim');
+    },
+
+    experience: () => {
+      print('Experience', 'c-head');
+      for (const r of EXPERIENCE) {
+        print('');
+        write(`  <span class="c-accent">${esc(r.role)}</span> ` +
+              `<span class="c-dim">— ${esc(r.org)}, ${esc(r.where)}  (${esc(r.when)})</span>`);
+        r.bullets.forEach((b) => print(`    - ${b}`));
+      }
+    },
+
+    education: () => {
+      print('Education', 'c-head');
+      print(`  ${EDUCATION.school} — ${EDUCATION.where}`);
+      print(`  ${EDUCATION.degree}`);
+      print(`  ${EDUCATION.when}  ·  GPA ${EDUCATION.gpa}`);
+      print('');
+      print(`  Honors:  ${EDUCATION.honors.join(', ')}`, 'c-dim');
+      print(`  Courses: ${EDUCATION.courses.join(', ')}`, 'c-dim');
+      print('');
+      print('Activities', 'c-head');
+      ACTIVITIES.forEach(([k, v]) =>
+        write(`  <span class="c-accent">${esc(k)}</span> <span class="c-dim">— ${esc(v)}</span>`));
     },
 
     contact: () => {
@@ -235,7 +275,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
 
     open: (args) => {
       const name = (args[0] ?? '').toLowerCase();
-      const known = ['about', 'projects', 'notes', 'settings', 'terminal'];
+      const known = ['about', 'projects', 'experience', 'notes', 'settings', 'terminal'];
       if (!known.includes(name)) {
         return print(`open: pick one of ${known.join(', ')}`, 'c-err');
       }
@@ -248,6 +288,12 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
     uname: (args) => print(args.includes('-a')
       ? `${PROFILE.kernel} ${PROFILE.host} web x86_64`
       : 'radiel'),
+
+    resume: () => {
+      print('resume', 'c-head');
+      print('Everything on paper is also here: `about`, `education`, `experience`, `projects`.', 'c-dim');
+      print('The source repositories are linked from the Projects window.', 'c-dim');
+    },
 
     uptime: () => {
       const s = Math.floor((Date.now() - BOOT_AT) / 1000);
@@ -286,6 +332,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
       const info = [
         [`${PROFILE.user}@${PROFILE.host}`, ''],
         ['OS', 'radiel-os (web)'],
+        ['User', PROFILE.name],
         ['Kernel', PROFILE.kernel],
         ['Shell', PROFILE.shell],
         ['Theme', getTheme?.() ?? 'aurora'],
@@ -321,6 +368,9 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
   CMDS.cls = CMDS.clear;
   CMDS.fetch = CMDS.neofetch;
   CMDS['?'] = CMDS.help;
+  CMDS.work = CMDS.experience;
+  CMDS.edu = CMDS.education;
+  CMDS.cv = CMDS.resume;
 
   function run(raw) {
     const line = raw.trim();
@@ -341,7 +391,8 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
   /* ---- first paint ------------------------------------------------- */
 
   write(`<span class="c-head">radiel-os</span> <span class="c-dim">${esc(PROFILE.kernel)}</span>`);
-  print('Type `help` for the command list, or `neofetch` if you like that sort of thing.', 'c-dim');
+  print(`${PROFILE.name} — ${PROFILE.title}`, 'c-dim');
+  print('Type `help` for the command list, or `projects` to see what I have built.', 'c-dim');
   print('');
   prompt();
 

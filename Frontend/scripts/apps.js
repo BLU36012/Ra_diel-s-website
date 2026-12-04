@@ -2,7 +2,7 @@
    apps.js — the windowed apps. Each returns a spec for WindowManager.
    ------------------------------------------------------------------ */
 
-import { ABOUT, PROJECTS, NOTES, CONTACT, PROFILE } from './fs.js';
+import { ABOUT, EDUCATION, EXPERIENCE, ACTIVITIES, PROJECTS, NOTES, CONTACT, PROFILE } from './fs.js';
 import { mountTerminal } from './terminal.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
@@ -11,13 +11,14 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
 export function makeApps({ setTheme, getTheme, reboot, openApp }) {
   return {
     about: {
-      title: 'About — radiel',
+      title: `About — ${PROFILE.name}`,
       width: 620,
       height: 500,
       render(body) {
         body.innerHTML = `
           <div class="pane">
-            <h2>Radiel</h2>
+            <h2>${esc(PROFILE.name)}</h2>
+            <p class="card__year">${esc(PROFILE.title)}</p>
             <p class="lede">${esc(ABOUT.lede)}</p>
             ${ABOUT.body.map((p) => `<p>${esc(p)}</p>`).join('')}
             <h3>Details</h3>
@@ -25,6 +26,18 @@ export function makeApps({ setTheme, getTheme, reboot, openApp }) {
               ${ABOUT.rows.map(([k, v]) => `
                 <div class="row"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
             </dl>
+            <h3>Education</h3>
+            <article class="card">
+              <div class="card__top">
+                <span class="card__name">${esc(EDUCATION.school)}</span>
+                <span class="card__year">${esc(EDUCATION.when)}</span>
+              </div>
+              <p class="card__desc">${esc(EDUCATION.degree)} &middot; ${esc(EDUCATION.where)} &middot; GPA ${esc(EDUCATION.gpa)}</p>
+              <p class="card__desc">${esc(EDUCATION.honors.join(' · '))}</p>
+              <div class="card__tags">
+                ${EDUCATION.courses.map((c) => `<span class="tag">${esc(c)}</span>`).join('')}
+              </div>
+            </article>
             <h3>Contact</h3>
             <dl class="rows">
               ${CONTACT.map(([k, href, label]) => `
@@ -44,24 +57,66 @@ export function makeApps({ setTheme, getTheme, reboot, openApp }) {
       width: 720,
       height: 520,
       render(body) {
+        const card = (p) => `
+          <article class="card${p.featured ? ' card--wide' : ''}">
+            <div class="card__top">
+              <span class="card__name">${p.repo
+                ? `<a href="${esc(p.repo)}" target="_blank" rel="noreferrer noopener">${esc(p.name)}</a>`
+                : esc(p.name)}</span>
+              <span class="card__year">${esc(p.year)}</span>
+            </div>
+            <span class="status" data-s="${esc(p.status)}">${esc(p.status)}</span>
+            <p class="card__desc">${esc(p.desc)}</p>
+            ${p.detail?.length
+              ? `<ul class="card__list">${p.detail.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>`
+              : ''}
+            <div class="card__tags">
+              ${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}
+            </div>
+          </article>`;
+
+        const featured = PROJECTS.filter((p) => p.featured);
+        const rest = PROJECTS.filter((p) => !p.featured);
+
         body.innerHTML = `
           <div class="pane">
             <h2>Projects</h2>
-            <p class="lede">Four things worth showing. The rest is in the terminal.</p>
-            <div class="cards">
-              ${PROJECTS.map((p) => `
-                <article class="card">
-                  <div class="card__top">
-                    <span class="card__name">${esc(p.name)}</span>
-                    <span class="card__year">${esc(p.year)}</span>
+            <p class="lede">Coursework and personal builds. Names link to the repository.</p>
+            <h3>Selected work</h3>
+            <div class="cards">${featured.map(card).join('')}</div>
+            <h3>Also on the shelf</h3>
+            <div class="cards">${rest.map(card).join('')}</div>
+          </div>`;
+      },
+    },
+
+    experience: {
+      title: 'Experience',
+      width: 700,
+      height: 520,
+      render(body) {
+        body.innerHTML = `
+          <div class="pane">
+            <h2>Experience</h2>
+            <p class="lede">Where the work has been paid for, and what it taught me.</p>
+            <div class="roles">
+              ${EXPERIENCE.map((r) => `
+                <article class="role">
+                  <div class="role__head">
+                    <span class="role__title">${esc(r.role)}</span>
+                    <span class="role__when">${esc(r.when)}</span>
                   </div>
-                  <span class="status" data-s="${esc(p.status)}">${esc(p.status)}</span>
-                  <p class="card__desc">${esc(p.desc)}</p>
-                  <div class="card__tags">
-                    ${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}
-                  </div>
+                  <p class="role__org">${esc(r.org)} &middot; ${esc(r.where)}</p>
+                  <ul class="role__list">
+                    ${r.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}
+                  </ul>
                 </article>`).join('')}
             </div>
+            <h3>Activities</h3>
+            <ul class="card__list">
+              ${ACTIVITIES.map(([k, v]) => `
+                <li><b>${esc(k)}</b> — ${esc(v)}</li>`).join('')}
+            </ul>
           </div>`;
       },
     },
