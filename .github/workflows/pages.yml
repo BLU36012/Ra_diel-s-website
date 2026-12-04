@@ -1,9 +1,5 @@
 name: Deploy to GitHub Pages
 
-# The site lives in Frontend/, which Pages' branch-folder mode cannot serve
-# (it offers only / and /docs). Uploading the folder as a Pages artifact keeps
-# the repo layout as it is.
-
 on:
   push:
     branches: [main]
@@ -14,29 +10,27 @@ permissions:
   pages: write
   id-token: write
 
-# Let a running deploy finish rather than cancelling it half-published.
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: Frontend
+
   deploy:
+    needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out
-        uses: actions/checkout@v4
-
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload the site
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: Frontend
-
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
