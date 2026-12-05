@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   stage.js — the loading screen and its transition into the desktop.
+   stage.js: the loading screen and its transition into the desktop.
 
    The stage is a phase machine. Each phase is one attribute write; all
    visual timing lives in stage.css. That split is what makes the thing

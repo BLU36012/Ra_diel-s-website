@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   wm.js — window manager.
+   wm.js: window manager.
 
    One window per id. Opening an id that already exists restores and
    focuses it instead of making a second copy, which is what makes the
@@ -63,7 +63,7 @@ export class WindowManager {
       <header class="window__bar">
         <span class="window__dot" aria-hidden="true"></span>
         <span class="window__title"></span>
-        <button class="window__btn is-min" type="button" aria-label="Minimize">–</button>
+        <button class="window__btn is-min" type="button" aria-label="Minimize">−</button>
         <button class="window__btn is-max" type="button" aria-label="Maximize">▢</button>
         <button class="window__btn is-close" type="button" aria-label="Close">✕</button>
       </header>

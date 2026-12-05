@@ -38,7 +38,7 @@
   display: grid;
   gap: 8px;
   z-index: 1;
-  /* fill a column, then start the next one — like a real desktop,
+  /* fill a column, then start the next one, like a real desktop,
      so the icons never run under the taskbar on a short window */
   grid-auto-flow: column;
   grid-template-rows: repeat(auto-fill, 88px);
@@ -91,8 +91,10 @@
   align-items: stretch;
   gap: 6px;
   padding: 0 8px 0 0;
-  background: color-mix(in srgb, var(--void) 88%, transparent);
-  backdrop-filter: blur(14px) saturate(140%);
+  /* Opaque on purpose. A backdrop-filter here spans the full width and sits
+     over the animating canvas, so the browser re-blurs that strip every
+     single frame. At 88% over a dark field it looked the same anyway. */
+  background: var(--void);
   border-top: 1px solid var(--line-soft);
 }
 

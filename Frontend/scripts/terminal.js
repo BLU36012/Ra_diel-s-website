@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   terminal.js — the shell.
+   terminal.js: the shell.
 
    Output is appended as escaped HTML fragments; the only thing the
    caller ever injects is text it produced itself, and everything that
@@ -219,7 +219,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
       if (pick) {
         const p = PROJECTS.find((x) => x.slug === pick || x.name.toLowerCase() === pick);
         if (!p) return print(`projects: no project called "${pick}"`, 'c-err');
-        print(`${p.name} (${p.year}) — ${p.status}`, 'c-head');
+        print(`${p.name} (${p.year}): ${p.status}`, 'c-head');
         print('');
         print(p.desc);
         if (p.detail?.length) { print(''); p.detail.forEach((d) => print(`  - ${d}`)); }
@@ -245,14 +245,14 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
       for (const r of EXPERIENCE) {
         print('');
         write(`  <span class="c-accent">${esc(r.role)}</span> ` +
-              `<span class="c-dim">— ${esc(r.org)}, ${esc(r.where)}  (${esc(r.when)})</span>`);
+              `<span class="c-dim">at ${esc(r.org)}, ${esc(r.where)}  (${esc(r.when)})</span>`);
         r.bullets.forEach((b) => print(`    - ${b}`));
       }
     },
 
     education: () => {
       print('Education', 'c-head');
-      print(`  ${EDUCATION.school} — ${EDUCATION.where}`);
+      print(`  ${EDUCATION.school}, ${EDUCATION.where}`);
       print(`  ${EDUCATION.degree}`);
       print(`  ${EDUCATION.when}  ·  GPA ${EDUCATION.gpa}`);
       print('');
@@ -261,7 +261,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
       print('');
       print('Activities', 'c-head');
       ACTIVITIES.forEach(([k, v]) =>
-        write(`  <span class="c-accent">${esc(k)}</span> <span class="c-dim">— ${esc(v)}</span>`));
+        write(`  <span class="c-accent">${esc(k)}</span> <span class="c-dim">: ${esc(v)}</span>`));
     },
 
     contact: () => {
@@ -356,7 +356,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
       setTimeout(() => reboot?.(), 350);
     },
 
-    exit: () => print('Close the window — this shell has nowhere else to go.', 'c-dim'),
+    exit: () => print('Close the window. This shell has nowhere else to go.', 'c-dim'),
 
     sudo: (args) => args.length
       ? print(`${PROFILE.user} is not in the sudoers file. This incident has been noted and immediately forgotten.`, 'c-warn')
@@ -391,7 +391,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
   /* ---- first paint ------------------------------------------------- */
 
   write(`<span class="c-head">radiel-os</span> <span class="c-dim">${esc(PROFILE.kernel)}</span>`);
-  print(`${PROFILE.name} — ${PROFILE.title}`, 'c-dim');
+  print(`${PROFILE.name}, ${PROFILE.title}`, 'c-dim');
   print('Type `help` for the command list, or `projects` to see what I have built.', 'c-dim');
   print('');
   prompt();

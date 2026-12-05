@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   main.js — wiring.
+   main.js: wiring.
 
    Intro -> desktop -> windows. The intro plays once per browser session;
    "Replay intro" and the terminal's `reboot` put it back.

@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   apps.js — the windowed apps. Each returns a spec for WindowManager.
+   apps.js: the windowed apps. Each returns a spec for WindowManager.
    ------------------------------------------------------------------ */
 
 import { ABOUT, EDUCATION, EXPERIENCE, ACTIVITIES, PROJECTS, NOTES, CONTACT, PROFILE } from './fs.js';
@@ -11,7 +11,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
 export function makeApps({ setTheme, getTheme, reboot, openApp }) {
   return {
     about: {
-      title: `About — ${PROFILE.name}`,
+      title: `About: ${PROFILE.name}`,
       width: 620,
       height: 500,
       render(body) {
@@ -115,7 +115,7 @@ export function makeApps({ setTheme, getTheme, reboot, openApp }) {
             <h3>Activities</h3>
             <ul class="card__list">
               ${ACTIVITIES.map(([k, v]) => `
-                <li><b>${esc(k)}</b> — ${esc(v)}</li>`).join('')}
+                <li><b>${esc(k)}</b>: ${esc(v)}</li>`).join('')}
             </ul>
           </div>`;
       },

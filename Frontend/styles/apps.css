@@ -89,8 +89,7 @@
   background: color-mix(in srgb, var(--accent) 9%, transparent);
   color: color-mix(in srgb, var(--accent) 85%, var(--text));
   font-size: 10.5px;
-  letter-spacing: .07em;
-  text-transform: uppercase;
+  letter-spacing: .04em;
 }
 
 .status { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }

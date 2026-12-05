@@ -1,4 +1,4 @@
-# Ryan Wang — frontend
+# Ryan Wang: frontend
 
 A personal site wearing a desktop environment: a cinematic loading sequence
 that hands off to a windowed OS-style shell holding the About, Projects,
@@ -53,7 +53,7 @@ everything before the shell mounts.
 
 The important property is that **no element animates itself**. Phases move;
 CSS transitions do the rest. That is what makes the sequence skippable at any
-moment — jumping straight to `open` can never strand a half-finished
+moment. Jumping straight to `open` can never strand a half-finished
 animation, because every phase fully describes its own end state.
 
 Three things drive it:
@@ -71,19 +71,19 @@ the start menu, from Settings, or with `reboot` in the terminal.
 
 ### 2. The desktop (`wm.js` + the apps)
 
-- **Windows** — drag by the title bar, resize from the corner grip, minimize,
+- **Windows**: drag by the title bar, resize from the corner grip, minimize,
   maximize, double-click the bar to toggle. Drag and resize use pointer
   capture, so they survive the cursor outrunning the frame.
-- **Identity** — one window per app id. Opening an id that already exists
+- **Identity**: one window per app id. Opening an id that already exists
   restores and focuses it, which is what keeps the desktop icons, the start
   menu and the taskbar in agreement for free.
-- **Z-order** — a single counter; focusing raises and repaints the active
+- **Z-order**: a single counter; focusing raises and repaints the active
   state across every window and task button at once.
-- **Taskbar** — one button per window, with a live active dot.
-- **Terminal** — `help` lists the commands. Tab completes against both the
+- **Taskbar**: one button per window, with a live active dot.
+- **Terminal**: `help` lists the commands. Tab completes against both the
   command table and the virtual filesystem, Up/Down walks history, Ctrl+L
   clears. Ctrl+` opens a new one from anywhere.
-- **Content** — everything readable lives in `scripts/fs.js`, in one shape.
+- **Content**: everything readable lives in `scripts/fs.js`, in one shape.
   The About window and `cat ~/about.txt` read the same object, so the GUI and
   the shell cannot drift apart. Adding a project means adding one entry to
   `PROJECTS`; the card grid, `projects <slug>` and `~/projects/<slug>.txt`
@@ -119,5 +119,5 @@ The two ideas were studied from live sites before being rebuilt here:
   `data-phase` attribute with a layered poster/video/canvas background and a
   three-mark progress indicator.
 
-Both were rebuilt from scratch — own markup, own CSS, own scripts, own
+Both were rebuilt from scratch, with own markup, own CSS, own scripts, own
 palette, own copy. What carried over is structure, not code or assets.
