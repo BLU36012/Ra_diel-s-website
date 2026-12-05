@@ -10,6 +10,8 @@
    leaving the element.
    ------------------------------------------------------------------ */
 
+import { icon } from './icons.js';
+
 const CASCADE_STEP = 28;
 const CASCADE_WRAP = 6;
 
@@ -63,9 +65,9 @@ export class WindowManager {
       <header class="window__bar">
         <span class="window__dot" aria-hidden="true"></span>
         <span class="window__title"></span>
-        <button class="window__btn is-min" type="button" aria-label="Minimize">−</button>
-        <button class="window__btn is-max" type="button" aria-label="Maximize">▢</button>
-        <button class="window__btn is-close" type="button" aria-label="Close">✕</button>
+        <button class="window__btn is-min" type="button" aria-label="Minimize">${icon('minimize', { size: 15 })}</button>
+        <button class="window__btn is-max" type="button" aria-label="Maximize">${icon('maximize', { size: 15 })}</button>
+        <button class="window__btn is-close" type="button" aria-label="Close">${icon('close', { size: 15 })}</button>
       </header>
       <div class="window__body"></div>
       <div class="window__grip" aria-hidden="true"></div>`;
@@ -148,7 +150,10 @@ export class WindowManager {
   toggleMax(id) {
     const win = this.windows.get(id);
     if (!win) return;
-    win.el.classList.toggle('maximized');
+    const max = win.el.classList.toggle('maximized');
+    const btn = win.el.querySelector('.is-max');
+    btn.innerHTML = icon(max ? 'restore' : 'maximize', { size: 15 });
+    btn.setAttribute('aria-label', max ? 'Restore' : 'Maximize');
   }
 
   close(id) {

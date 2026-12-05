@@ -17,9 +17,13 @@
   position: absolute;
   inset: 0 0 var(--taskbar-h) 0;
   overflow: hidden;
-  background:
-    radial-gradient(130% 80% at 50% 115%, var(--field-c) 0%, transparent 60%),
-    linear-gradient(180deg, var(--field-a) 0%, var(--field-b) 100%);
+  /* A grounded vertical ramp, lighter toward the horizon. The aurora
+     canvas on top supplies the colour; this only has to be a floor. */
+  background: linear-gradient(
+    180deg,
+    var(--field-a) 0%,
+    var(--field-b) 72%,
+    color-mix(in srgb, var(--field-c) 45%, var(--field-b)) 100%);
 }
 
 .desktop__field {
@@ -61,7 +65,7 @@
   cursor: pointer;
   transition: background .18s var(--ease), border-color .18s var(--ease), transform .18s var(--ease);
 }
-.dicon svg { width: 44px; height: 44px; filter: drop-shadow(0 3px 7px rgb(0 0 0 / .5)); }
+.dicon .ico { width: 44px; height: 44px; filter: drop-shadow(0 3px 7px rgb(0 0 0 / .5)); }
 .dicon span {
   text-shadow: 0 1px 4px rgb(0 0 0 / .85);
   line-height: 1.25;
@@ -73,12 +77,38 @@
 }
 .dicon:active { transform: scale(.96); }
 
-/* icon fill classes, so one palette drives every glyph */
-.f-dim    { fill: color-mix(in srgb, var(--ink-2) 86%, transparent); stroke: var(--line); stroke-width: 1.6; }
-.f-deep   { fill: var(--void); stroke: var(--line); stroke-width: 1.6; }
-.f-accent { fill: color-mix(in srgb, var(--accent) 72%, transparent); }
-.s-accent { stroke: var(--accent); stroke-width: 2.4; fill: none; stroke-linecap: round; }
-.s-ink    { stroke: var(--void); stroke-width: 2; fill: none; stroke-linecap: round; opacity: .55; }
+/* ---- the icon system ---------------------------------------------
+   One 32-unit grid, one stroke weight. Shapes are filled; the two
+   planes (back, face) are what give the set its depth, not outlines.
+   Gradients live in the <defs> block in index.html and resolve against
+   theme tokens, so switching theme repaints every icon.
+   ------------------------------------------------------------------ */
+
+.ico { display: block; }
+
+/* The plane behind. A neutral for chrome-like icons, and for the
+   coloured ones a darker shade of that icon's own hue -- a near-black
+   back plate simply disappears against this desktop. */
+.i-back     { fill: color-mix(in srgb, var(--text-dim) 46%, var(--void)); }
+.i-back--a2 { fill: color-mix(in srgb, var(--accent-2) 58%, #05070e); }
+.i-back--a3 { fill: color-mix(in srgb, var(--accent-3) 58%, #05070e); }
+.i-screen   { fill: var(--void); }
+.i-dot      { fill: color-mix(in srgb, var(--void) 55%, var(--text-dim)); }
+.i-shade    { fill: rgb(0 0 0 / .28); }
+.i-fold     { fill: #c3ccdf; }
+
+.i-stroke {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.i-stroke--dim    { stroke: color-mix(in srgb, var(--accent) 45%, transparent); }
+.i-stroke--paper  { stroke: #aab4ca; stroke-width: 1.8; }
+.i-stroke--lg     { stroke-width: 2.8; }
+.i-stroke--chrome { stroke: currentColor; stroke-width: 2.2; }
+.i-fill-accent    { fill: var(--accent); }
 
 /* ---- taskbar ------------------------------------------------------ */
 
@@ -111,10 +141,10 @@
   cursor: pointer;
   transition: background .18s var(--ease);
 }
-.taskbar__start svg { width: 15px; height: 15px; color: var(--accent); transition: transform .3s var(--ease); }
+.taskbar__start .ico { width: 16px; height: 16px; transition: transform .3s var(--ease); }
 .taskbar__start:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .taskbar__start[aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); }
-.taskbar__start[aria-expanded="true"] svg { transform: rotate(180deg); }
+.taskbar__start[aria-expanded="true"] .ico { transform: rotate(180deg); }
 
 .taskbar__tasks {
   flex: 1;
@@ -161,7 +191,9 @@
 }
 .task.active::before {
   background: var(--accent);
-  box-shadow: 0 0 7px var(--accent);
+  /* A ring, not a halo: the dot still reads as "live" without the
+     zero-offset glow that every dark dashboard reaches for. */
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
 
 .taskbar__tray {
@@ -219,7 +251,7 @@
 }
 .startmenu__who { display: grid; line-height: 1.3; }
 .startmenu__who b { font-size: 14px; }
-.startmenu__who small { color: var(--text-mute); font-size: 11.5px; }
+.startmenu__who small { color: var(--text-mute); font-size: 12px; }
 
 .startmenu__list { display: grid; gap: 2px; }
 .startmenu button {
@@ -237,7 +269,7 @@
   cursor: pointer;
   transition: background .15s var(--ease), color .15s var(--ease);
 }
-.startmenu button span { color: var(--accent); width: 14px; text-align: center; }
+.startmenu button .ico { flex: none; width: 20px; height: 20px; }
 .startmenu button:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--text); }
 
 .startmenu__foot {

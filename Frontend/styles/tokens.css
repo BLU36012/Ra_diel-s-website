@@ -3,6 +3,15 @@
    The whole UI is themed from here; Settings swaps [data-theme] on <html>.
    ------------------------------------------------------------------ */
 
+/* Lahai-Roi: a constructed script. It carries A-Z, a-z, 0-9, space,
+   "%" and "."; everything else falls through to the next family in the
+   stack per glyph, which is why `cypher` keeps commas and clocks legible. */
+@font-face {
+  font-family: "Lahai Roi";
+  src: url("../assets/fonts/lahai-roi.ttf") format("truetype");
+  font-display: swap;
+}
+
 :root {
   /* structure */
   --void:      #04060d;
@@ -15,7 +24,7 @@
   /* text */
   --text:      #e7edfb;
   --text-dim:  #9aa6c2;
-  --text-mute: #6c789a;
+  --text-mute: #7d89a8;
 
   /* accents */
   --accent:      #5fe3d0;
@@ -70,6 +79,20 @@
   --field-b: #1d242e;
   --field-c: #333d4c;
 }
+
+/* `cypher` in the terminal, or the switch in Settings. Only the first
+   family of each stack changes, so punctuation the script has no glyph
+   for keeps rendering from the family behind it. */
+:root[data-cypher="on"] {
+  --font-ui:    "Lahai Roi", "Segoe UI", Inter, -apple-system, system-ui, sans-serif;
+  --font-title: "Lahai Roi", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-mono:  "Lahai Roi", "Cascadia Code", Consolas, ui-monospace, monospace;
+  letter-spacing: .02em;
+}
+
+/* The shared gradient <defs>. Present for every icon to reference,
+   never laid out. */
+.icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 * { box-sizing: border-box; }
 

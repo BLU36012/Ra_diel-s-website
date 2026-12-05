@@ -49,9 +49,11 @@
 
 /* Painted before any script runs, so the first frame is never white. */
 .stage__base {
-  background:
-    radial-gradient(120% 90% at 50% 110%, var(--field-c) 0%, transparent 62%),
-    linear-gradient(180deg, var(--field-a) 0%, var(--field-b) 100%);
+  background: linear-gradient(
+    180deg,
+    var(--field-a) 0%,
+    var(--field-b) 74%,
+    color-mix(in srgb, var(--field-c) 42%, var(--field-b)) 100%);
 }
 
 /* The animated aurora. Held at 0 until the first frame is actually drawn. */
@@ -90,7 +92,6 @@
   max-width: min(36em, 86vw);
   text-align: center;
   font-family: var(--font-title);
-  font-style: italic;
   font-size: clamp(17px, 2.5vh, 25px);
   line-height: 1.75;
   letter-spacing: .01em;
@@ -141,7 +142,6 @@
 
 .stage__mark[data-state="lit"] {
   color: var(--accent);
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 55%, transparent));
   animation: mark-lit .7s var(--ease);
 }
 
@@ -200,15 +200,14 @@
   text-indent: .22em;
   line-height: 1;
   color: var(--text);
-  text-shadow:
-    0 0 24px color-mix(in srgb, var(--accent) 35%, transparent),
-    0 2px 18px rgb(4 8 20 / .8);
+  /* Depth only. The wordmark has to hold against a moving aurora, which
+     is what an offset dark shadow is for; a teal halo was decoration. */
+  text-shadow: 0 2px 18px rgb(4 8 20 / .8);
 }
 
 .stage__outro {
   margin: 0;
   font-family: var(--font-title);
-  font-style: italic;
   font-size: clamp(14px, 1.9vh, 19px);
   line-height: 1.7;
   color: var(--text-dim);

@@ -1,0 +1,21 @@
+# Claude Code / Impeccable local tooling
+.claude/
+
+# OS cruft
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+._*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Impeccable scratch output
+.impeccable/

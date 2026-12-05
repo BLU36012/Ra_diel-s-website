@@ -9,9 +9,11 @@ import { runStage } from './stage.js';
 import { startField } from './field.js';
 import { WindowManager } from './wm.js';
 import { makeApps } from './apps.js';
+import { icon, NAV } from './icons.js';
 
 const BOOT_KEY = 'radiel.booted';
 const THEME_KEY = 'radiel.theme';
+const CYPHER_KEY = 'radiel.cypher';
 const THEMES = ['aurora', 'ember', 'slate'];
 
 /* ---- storage that survives private mode -------------------------- */
@@ -35,6 +37,26 @@ function setTheme(name) {
 
 setTheme(safeGet(localStorage, THEME_KEY) || 'aurora');
 
+/* ---- cypher -------------------------------------------------------
+   Swaps the first family of every stack to Lahai-Roi. The script has
+   no comma, colon or hyphen, so those fall through to the family
+   behind it and the clock stays readable.
+   ------------------------------------------------------------------ */
+
+function getCypher() {
+  return document.documentElement.dataset.cypher === 'on';
+}
+
+function setCypher(on) {
+  const next = Boolean(on);
+  document.documentElement.dataset.cypher = next ? 'on' : 'off';
+  safeSet(localStorage, CYPHER_KEY, next ? 'on' : 'off');
+  document.dispatchEvent(new CustomEvent('radiel:cypher', { detail: next }));
+  return next;
+}
+
+setCypher(safeGet(localStorage, CYPHER_KEY) === 'on');
+
 /* ---- elements ----------------------------------------------------- */
 
 const shell = document.getElementById('shell');
@@ -55,6 +77,8 @@ let desktopField = null;
 const APPS = makeApps({
   getTheme,
   setTheme,
+  getCypher,
+  setCypher,
   reboot: () => replayIntro(),
   openApp: (name) => openApp(name),
 });
@@ -65,6 +89,16 @@ function openApp(name) {
   closeStartMenu();
   wm.open(name, spec);
 }
+
+/* ---- nav: one list, two surfaces ---------------------------------- */
+
+document.querySelector('.desktop__icons').innerHTML = NAV.map(({ id, label }) => `
+  <button class="dicon" role="listitem" type="button" data-open="${id}">
+    ${icon(id, { size: 44 })}<span>${label}</span>
+  </button>`).join('');
+
+startMenu.querySelector('.startmenu__list').innerHTML = NAV.map(({ id, label }) => `
+  <button type="button" data-open="${id}">${icon(id, { size: 20 })} ${label}</button>`).join('');
 
 /* ---- start menu --------------------------------------------------- */
 

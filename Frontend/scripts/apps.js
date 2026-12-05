@@ -4,11 +4,12 @@
 
 import { ABOUT, EDUCATION, EXPERIENCE, ACTIVITIES, PROJECTS, NOTES, CONTACT, PROFILE } from './fs.js';
 import { mountTerminal } from './terminal.js';
+import { mountGames } from './games.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export function makeApps({ setTheme, getTheme, reboot, openApp }) {
+export function makeApps({ setTheme, getTheme, setCypher, getCypher, reboot, openApp }) {
   return {
     about: {
       title: `About: ${PROFILE.name}`,
@@ -141,19 +142,28 @@ export function makeApps({ setTheme, getTheme, reboot, openApp }) {
       },
     },
 
+    games: {
+      title: 'Games',
+      width: 560,
+      height: 640,
+      render(body) {
+        return mountGames(body);
+      },
+    },
+
     terminal: {
       title: `${PROFILE.user}@${PROFILE.host}: ~`,
       width: 740,
       height: 480,
       render(body) {
-        return mountTerminal(body, { openApp, setTheme, getTheme, reboot });
+        return mountTerminal(body, { openApp, setTheme, getTheme, setCypher, getCypher, reboot });
       },
     },
 
     settings: {
       title: 'Settings',
-      width: 560,
-      height: 400,
+      width: 580,
+      height: 486,
       render(body) {
         body.innerHTML = `
           <div class="pane">
@@ -174,6 +184,15 @@ export function makeApps({ setTheme, getTheme, reboot, openApp }) {
 
             <div class="setting">
               <span class="setting__label">
+                <b>Cypher</b>
+                <small>Sets every word in Lahai-Roi. Digits and punctuation stay as they are.</small>
+              </span>
+              <button class="switch" type="button" data-action="cypher"
+                      role="switch" aria-label="Cypher" aria-pressed="false"></button>
+            </div>
+
+            <div class="setting">
+              <span class="setting__label">
                 <b>Replay the intro</b>
                 <small>Plays the loading sequence again from the beginning.</small>
               </span>
@@ -183,19 +202,23 @@ export function makeApps({ setTheme, getTheme, reboot, openApp }) {
             <div class="setting">
               <span class="setting__label">
                 <b>Reset</b>
-                <small>Clears the saved theme and the "intro already played" flag.</small>
+                <small>Clears the saved theme, cypher, high scores and the "intro already played" flag.</small>
               </span>
               <button class="btn" type="button" data-action="reset">Clear data</button>
             </div>
           </div>`;
 
         const swatches = [...body.querySelectorAll('.swatch')];
+        const cypherBtn = body.querySelector('[data-action="cypher"]');
         const sync = () => {
           const cur = getTheme();
           swatches.forEach((s) =>
             s.setAttribute('aria-pressed', String(s.dataset.theme === cur)));
+          cypherBtn.setAttribute('aria-pressed', String(getCypher()));
         };
         sync();
+
+        cypherBtn.addEventListener('click', () => { setCypher(!getCypher()); sync(); });
 
         swatches.forEach((s) =>
           s.addEventListener('click', () => { setTheme(s.dataset.theme); sync(); }));
@@ -207,16 +230,23 @@ export function makeApps({ setTheme, getTheme, reboot, openApp }) {
           .addEventListener('click', (e) => {
             try {
               localStorage.removeItem('radiel.theme');
+              localStorage.removeItem('radiel.cypher');
+              localStorage.removeItem('radiel.games.best');
               sessionStorage.removeItem('radiel.booted');
             } catch { /* private mode: nothing to clear */ }
             setTheme('aurora');
+            setCypher(false);
             sync();
             e.currentTarget.textContent = 'Cleared';
             setTimeout(() => { e.currentTarget.textContent = 'Clear data'; }, 1400);
           });
 
         document.addEventListener('radiel:theme', sync);
-        return () => document.removeEventListener('radiel:theme', sync);
+        document.addEventListener('radiel:cypher', sync);
+        return () => {
+          document.removeEventListener('radiel:theme', sync);
+          document.removeEventListener('radiel:cypher', sync);
+        };
       },
     },
   };

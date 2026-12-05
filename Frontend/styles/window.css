@@ -72,7 +72,7 @@
   width: 7px; height: 7px;
   border-radius: 50%;
   background: var(--accent);
-  box-shadow: 0 0 7px color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 .window.inactive .window__dot { background: var(--text-mute); box-shadow: none; }
 
@@ -98,10 +98,10 @@
   border-radius: var(--radius-sm);
   background: none;
   color: var(--text-dim);
-  font: 600 13px/1 var(--font-mono);
   cursor: pointer;
   transition: background .15s var(--ease), color .15s var(--ease);
 }
+.window__btn .ico { width: 15px; height: 15px; }
 .window__btn:hover { background: color-mix(in srgb, var(--text) 14%, transparent); color: var(--text); }
 .window__btn.is-close:hover { background: #c1384a; color: #fff; }
 

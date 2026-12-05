@@ -13,7 +13,7 @@ import {
 
 const BOOT_AT = Date.now();
 
-export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}) {
+export function mountTerminal(body, { openApp, setTheme, getTheme, setCypher, getCypher, reboot } = {}) {
   body.innerHTML = `<div class="term"><div class="term__out"></div></div>`;
   const term = body.querySelector('.term');
   const out = body.querySelector('.term__out');
@@ -150,6 +150,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
       const groups = [
         ['moving around', 'ls  cd  pwd  cat  tree'],
         ['this site', 'about  projects  experience  education  notes  contact  resume  open'],
+        ['for fun', 'games  tetris  snake  cypher'],
         ['the system', 'whoami  uname  neofetch  uptime  date  theme  reboot'],
         ['the shell', 'echo  history  clear  help  exit'],
       ];
@@ -275,7 +276,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
 
     open: (args) => {
       const name = (args[0] ?? '').toLowerCase();
-      const known = ['about', 'projects', 'experience', 'notes', 'settings', 'terminal'];
+      const known = ['about', 'projects', 'experience', 'notes', 'games', 'settings', 'terminal'];
       if (!known.includes(name)) {
         return print(`open: pick one of ${known.join(', ')}`, 'c-err');
       }
@@ -317,6 +318,36 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
       if (!all.includes(name)) return print(`theme: unknown theme "${name}"`, 'c-err');
       setTheme?.(name);
       print(`theme set to ${name}`, 'c-accent');
+    },
+
+    cypher: (args) => {
+      const arg = (args[0] ?? '').toLowerCase();
+      if (arg && !['on', 'off', 'status'].includes(arg)) {
+        return print('cypher: usage: cypher [on|off|status]', 'c-err');
+      }
+      if (arg === 'status') {
+        return print(`cypher is ${getCypher?.() ? 'on' : 'off'}`);
+      }
+      const next = arg ? arg === 'on' : !getCypher?.();
+      setCypher?.(next);
+      if (next) {
+        print('Lahai-Roi applied to every surface.', 'c-accent');
+        print('The script has no comma, colon or hyphen; those stay as they were.', 'c-dim');
+        print('`cypher off` puts it back.', 'c-dim');
+      } else {
+        print('cypher off', 'c-accent');
+      }
+    },
+
+    games: (args) => {
+      const pick = (args[0] ?? '').toLowerCase();
+      if (pick && !['tetris', 'snake'].includes(pick)) {
+        return print(`games: no game called "${pick}". Try tetris or snake.`, 'c-err');
+      }
+      openApp?.('games');
+      if (pick) document.dispatchEvent(new CustomEvent('radiel:game', { detail: pick }));
+      print(pick ? `Opening ${pick}…` : 'Opening Games…', 'c-dim');
+      if (!pick) print('`games tetris` or `games snake` to go straight in.', 'c-dim');
     },
 
     neofetch: () => {
@@ -371,6 +402,8 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, reboot } = {}
   CMDS.work = CMDS.experience;
   CMDS.edu = CMDS.education;
   CMDS.cv = CMDS.resume;
+  CMDS.tetris = () => CMDS.games(['tetris']);
+  CMDS.snake = () => CMDS.games(['snake']);
 
   function run(raw) {
     const line = raw.trim();
