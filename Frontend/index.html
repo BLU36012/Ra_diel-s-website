@@ -6,13 +6,16 @@
 <title>Ryan Wang</title>
 <meta name="description" content="Ryan Wang: Computer Science and Business student at Lehigh University. Projects, coursework and experience, served as a small desktop environment.">
 <meta name="color-scheme" content="dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2304060d'/%3E%3Cpath d='M12 3.5 19 12l-7 8.5L5 12Z' fill='%235fe3d0'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/img/icon-32.png">
+<link rel="icon" type="image/png" sizes="180x180" href="assets/img/icon-180.png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="stylesheet" href="styles/tokens.css">
 <link rel="stylesheet" href="styles/stage.css">
 <link rel="stylesheet" href="styles/desktop.css">
 <link rel="stylesheet" href="styles/window.css">
 <link rel="stylesheet" href="styles/apps.css">
 <link rel="stylesheet" href="styles/games.css">
+<link rel="stylesheet" href="styles/wallpaper.css">
 </head>
 <body>
 
@@ -85,7 +88,7 @@
   <div class="stage__title" lang="en">
     <p class="stage__wordmark" aria-hidden="true">RYAN WANG</p>
     <p class="stage__outro">
-      <span>Computer science &amp; business</span>
+      <span>Computer Science &amp; Business</span>
       <span>at Lehigh University.</span>
     </p>
   </div>
@@ -107,6 +110,9 @@
 <div id="shell" class="shell" hidden>
 
   <div id="desktop" class="desktop">
+    <!-- Still or video wallpapers paint here; scene wallpapers use the
+         canvas below. Exactly one of the two is ever visible. -->
+    <div class="desktop__wall" aria-hidden="true"></div>
     <canvas class="desktop__field" aria-hidden="true"></canvas>
 
     <!-- Tiles and start-menu rows are both rendered from NAV in
@@ -119,7 +125,7 @@
   <div id="startmenu" class="startmenu" hidden>
     <div class="startmenu__head">
       <span class="startmenu__avatar" aria-hidden="true">R</span>
-      <span class="startmenu__who"><b>ryan</b><small>radiel-os session</small></span>
+      <span class="startmenu__who"><b>ryan</b><small>Radiel-OS session</small></span>
     </div>
     <nav class="startmenu__list"></nav>
     <div class="startmenu__foot">
@@ -130,7 +136,7 @@
   <div id="taskbar" class="taskbar">
     <button id="start" class="taskbar__start" type="button" aria-expanded="false" aria-controls="startmenu">
       <svg class="ico" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path d="M16 2.4 29.6 16 16 29.6 2.4 16Z" fill="url(#g-accent)"/></svg>
-      <span>radiel-os</span>
+      <span>Radiel-OS</span>
     </button>
     <div id="tasks" class="taskbar__tasks" role="list" aria-label="Open windows"></div>
     <div id="tray" class="taskbar__tray">

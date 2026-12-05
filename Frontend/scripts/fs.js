@@ -9,7 +9,8 @@
 export const PROFILE = {
   name: 'Ryan Wang',
   user: 'ryan',
-  host: 'radiel-os',
+  host: 'radiel-os',      // the shell hostname, lowercase by convention
+  os: 'Radiel-OS',        // the product name, as the chrome shows it
   title: 'Computer Science & Business @ Lehigh',
   shell: '/bin/rsh',
   kernel: 'radiel 1.0.0-web',
@@ -308,7 +309,7 @@ export const TREE = {
       'contact.txt': contactTxt,
       'readme.md': () =>
         [
-          '# radiel-os',
+          '# Radiel-OS',
           '',
           "Ryan Wang's portfolio, wearing a desktop environment.",
           '',
@@ -345,7 +346,7 @@ export const TREE = {
     },
   },
   etc: {
-    'motd': () => 'Welcome to radiel-os. Nothing here phones home.',
+    'motd': () => 'Welcome to Radiel-OS. Nothing here phones home.',
     'theme.conf': () =>
       [
         '# active theme is stored in localStorage under radiel.theme',

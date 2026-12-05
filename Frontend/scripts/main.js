@@ -6,14 +6,14 @@
    ------------------------------------------------------------------ */
 
 import { runStage } from './stage.js';
-import { startField } from './field.js';
+import { createWallpaper } from './wallpaper.js';
 import { WindowManager } from './wm.js';
 import { makeApps } from './apps.js';
 import { icon, NAV } from './icons.js';
 
 const BOOT_KEY = 'radiel.booted';
 const THEME_KEY = 'radiel.theme';
-const CYPHER_KEY = 'radiel.cypher';
+const FACE_KEY = 'radiel.face';
 const THEMES = ['aurora', 'ember', 'slate'];
 
 /* ---- storage that survives private mode -------------------------- */
@@ -37,25 +37,31 @@ function setTheme(name) {
 
 setTheme(safeGet(localStorage, THEME_KEY) || 'aurora');
 
-/* ---- cypher -------------------------------------------------------
-   Swaps the first family of every stack to Lahai-Roi. The script has
-   no comma, colon or hyphen, so those fall through to the family
-   behind it and the clock stays readable.
+/* ---- typeface ------------------------------------------------------
+   Eight Wuthering Waves display faces, each Latin-only and most without
+   punctuation. Choosing one puts it first in every stack; characters it
+   has no glyph for fall through to the family behind it.
    ------------------------------------------------------------------ */
 
-function getCypher() {
-  return document.documentElement.dataset.cypher === 'on';
+const FACES = [
+  'solaris-universal', 'lahai-roi', 'rinascita-ribbon', 'federation',
+  'ragunna', 'septimont', 'old-font', 'digital-tube',
+];
+
+function getFace() {
+  return document.documentElement.dataset.face || '';
 }
 
-function setCypher(on) {
-  const next = Boolean(on);
-  document.documentElement.dataset.cypher = next ? 'on' : 'off';
-  safeSet(localStorage, CYPHER_KEY, next ? 'on' : 'off');
-  document.dispatchEvent(new CustomEvent('radiel:cypher', { detail: next }));
+function setFace(name) {
+  const next = FACES.includes(name) ? name : '';
+  if (next) document.documentElement.dataset.face = next;
+  else delete document.documentElement.dataset.face;
+  safeSet(localStorage, FACE_KEY, next);
+  document.dispatchEvent(new CustomEvent('radiel:face', { detail: next }));
   return next;
 }
 
-setCypher(safeGet(localStorage, CYPHER_KEY) === 'on');
+setFace(safeGet(localStorage, FACE_KEY) || '');
 
 /* ---- elements ----------------------------------------------------- */
 
@@ -70,15 +76,17 @@ const wm = new WindowManager({
   taskbar: document.getElementById('tasks'),
 });
 
-let desktopField = null;
+const wallpaper = createWallpaper(desktop);
 
 /* ---- apps --------------------------------------------------------- */
 
 const APPS = makeApps({
   getTheme,
   setTheme,
-  getCypher,
-  setCypher,
+  getFace,
+  setFace,
+  FACES,
+  wallpaper,
   reboot: () => replayIntro(),
   openApp: (name) => openApp(name),
 });
@@ -169,14 +177,7 @@ function mountDesktop({ firstRun }) {
   shell.hidden = false;
   requestAnimationFrame(() => shell.setAttribute('data-mounted', ''));
 
-  if (!desktopField) {
-    desktopField = startField(desktop.querySelector('.desktop__field'), {
-      blobs: 5,
-      motes: 34,
-      speed: 0.75,
-      intensity: 0.62,
-    });
-  }
+  wallpaper.start();
 
   if (firstRun) {
     // Something should be on screen on arrival, not an empty desktop.
@@ -191,8 +192,7 @@ function replayIntro() {
 
   setTimeout(() => {
     shell.hidden = true;
-    desktopField?.stop();
-    desktopField = null;
+    wallpaper.stop();
     runStage({}).then(() => {
       safeSet(sessionStorage, BOOT_KEY, '1');
       mountDesktop({ firstRun: false });

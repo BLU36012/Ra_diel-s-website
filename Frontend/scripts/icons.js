@@ -65,6 +65,13 @@ export const ICONS = {
     <circle cx="22.6" cy="16.3" r="1.9" class="i-back"/>
     <circle cx="25.4" cy="20.1" r="1.9" class="i-back"/>`,
 
+  /* Wallpaper -- a framed picture: mount, mat, and a horizon inside. */
+  wallpaper: `
+    <rect x="2.8" y="5.6" width="26.4" height="20.8" rx="3" class="i-back"/>
+    <rect x="5.4" y="8.2" width="21.2" height="15.6" rx="1.6" fill="url(#g-accent)"/>
+    <path d="M5.4 19.1l5.1-4.3 4.2 3.5 4.6-5.2 7.3 7.4v2.4a1.6 1.6 0 0 1-1.6 1.6H7a1.6 1.6 0 0 1-1.6-1.6Z" class="i-back--a2"/>
+    <circle cx="11.2" cy="12.4" r="1.9" fill="url(#g-paper)"/>`,
+
   /* ---- chrome ---------------------------------------------------- */
 
   /* The mark: a rhombus, the same one the intro counts down with. */
@@ -101,5 +108,6 @@ export const NAV = [
   { id: 'terminal', label: 'Terminal' },
   { id: 'notes', label: 'Notes' },
   { id: 'games', label: 'Games' },
+  { id: 'wallpaper', label: 'Wallpaper' },
   { id: 'settings', label: 'Settings' },
 ];

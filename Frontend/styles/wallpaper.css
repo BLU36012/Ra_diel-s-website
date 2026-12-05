@@ -1,0 +1,229 @@
+/* ------------------------------------------------------------------
+   The wallpaper layer, and the window that picks it.
+   ------------------------------------------------------------------ */
+
+.desktop__wall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.desktop__wall[hidden] { display: none; }
+.desktop__wall img,
+.desktop__wall video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Dim rides above the wallpaper and below the icons, so a bright image
+   can still carry white label text. */
+.desktop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #04060d;
+  opacity: var(--wall-dim, 0);
+  pointer-events: none;
+  transition: opacity .25s var(--ease);
+}
+
+/* ---- the picker ---------------------------------------------------- */
+
+.wall { padding: 20px 22px 24px; }
+
+.wall__grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  margin-bottom: 8px;
+}
+
+.wall__tile {
+  position: relative;
+  display: grid;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: var(--ink-2);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color .16s var(--ease), transform .16s var(--ease);
+}
+.wall__tile:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); transform: translateY(-2px); }
+.wall__tile[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.wall__thumb {
+  aspect-ratio: 16 / 10;
+  background-size: cover;
+  background-position: center;
+}
+.wall__thumb video,
+.wall__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.wall__meta {
+  display: grid;
+  gap: 2px;
+  padding: 9px 11px 10px;
+  border-top: 1px solid var(--line-soft);
+}
+.wall__name {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wall__kind {
+  color: var(--text-mute);
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.wall__drop {
+  display: grid;
+  place-content: center;
+  gap: 5px;
+  aspect-ratio: 16 / 10;
+  padding: 10px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ink-2) 50%, transparent);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .16s var(--ease), background .16s var(--ease), color .16s var(--ease);
+}
+.wall__drop:hover,
+.wall__drop.is-over {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--text);
+}
+.wall__drop small { color: var(--text-mute); font-size: 11px; }
+
+.wall__remove {
+  position: absolute;
+  top: 6px; right: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px; height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(4 6 13 / .74);
+  color: var(--text-dim);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .16s var(--ease), background .16s var(--ease), color .16s var(--ease);
+}
+.wall__tile:hover .wall__remove,
+.wall__remove:focus-visible { opacity: 1; }
+.wall__remove:hover { background: #c1384a; color: #fff; }
+.wall__remove .ico { width: 12px; height: 12px; }
+
+/* ---- per-wallpaper properties -------------------------------------- */
+
+.wall__props { display: grid; gap: 0; }
+
+.prop {
+  display: grid;
+  grid-template-columns: 1fr 160px 48px;
+  gap: 14px;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+.prop:last-child { border-bottom: 0; }
+.prop__label { font-size: 13px; }
+.prop__value {
+  color: var(--text-mute);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.prop input[type="range"] {
+  width: 100%;
+  height: 4px;
+  margin: 0;
+  appearance: none;
+  border-radius: 99px;
+  background: var(--line);
+  cursor: pointer;
+}
+.prop input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px; height: 15px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+.prop input[type="range"]::-moz-range-thumb {
+  width: 15px; height: 15px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+}
+.prop input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.wall__foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 14px;
+}
+
+@media (max-width: 520px) {
+  .prop { grid-template-columns: 1fr 96px 42px; gap: 10px; }
+}
+
+/* ---- the typeface picker, in Settings ------------------------------ */
+
+.faces {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  margin-top: 4px;
+}
+
+.face {
+  display: grid;
+  gap: 3px;
+  padding: 10px 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--ink-2) 60%, transparent);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s var(--ease), background .16s var(--ease);
+}
+.face:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.face[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.face[aria-pressed="true"] .face__name,
+.face[aria-pressed="true"] .face__cover { color: var(--text-dim); }
+.face__specimen {
+  font-size: 19px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.face__name { color: var(--text-mute); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.face__cover { color: var(--text-mute); font-size: 11px; }

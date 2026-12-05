@@ -6,8 +6,8 @@
 .pane h2 {
   margin: 0 0 4px;
   text-wrap: balance;
-  font: 400 26px/1.2 var(--font-title);
-  letter-spacing: .02em;
+  font: 300 27px/1.2 var(--font-title);
+  letter-spacing: -.015em;
 }
 .pane h3 {
   margin: 26px 0 10px;
@@ -23,7 +23,10 @@
 .lede {
   color: var(--text-dim);
   font-family: var(--font-title);
-  font-size: 15px;
+  font-size: 15.5px;
+  font-weight: 300;
+  line-height: 1.62;
+  letter-spacing: .005em;
   margin-bottom: 20px !important;
 }
 
@@ -190,6 +193,8 @@
   border-bottom: 1px solid var(--line-soft);
 }
 .setting:last-child { border-bottom: 0; }
+/* A row whose control is too wide to sit beside its label. */
+.setting--stack { display: block; padding-bottom: 8px; border-bottom: 0; }
 .setting__label { display: grid; gap: 3px; }
 .setting__label b { font-size: 13.5px; font-weight: 600; }
 .setting__label small { color: var(--text-mute); font-size: 12px; }

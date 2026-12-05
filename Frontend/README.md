@@ -2,8 +2,8 @@
 
 A personal site wearing a desktop environment: a cinematic loading sequence
 that hands off to a windowed OS-style shell holding the About, Projects,
-Experience, Notes, Games, Terminal and Settings windows. No framework, no
-build step, no backend. Open `index.html` through any static server and it runs.
+Experience, Notes, Games, Wallpaper, Terminal and Settings windows. No
+framework, no build step, no backend. Open `index.html` through any static server and it runs.
 
 ```
 python -m http.server 8777     # then http://127.0.0.1:8777/
@@ -22,8 +22,9 @@ styles/
   window.css            window chrome
   apps.css              app interiors
   games.css             the Games window
-assets/fonts/
-  lahai-roi.ttf         the cypher face
+  wallpaper.css         the wall layer and its picker
+assets/fonts/           eight Wuthering Waves display faces
+assets/img/             favicon and the built-in still
 scripts/
   field.js              the drifting aurora canvas (shared)
   stage.js              loading-screen phase machine
@@ -32,6 +33,8 @@ scripts/
   fs.js                 site content, shaped as a filesystem
                         (profile, education, experience, projects, notes)
   games.js              Tetris and Snake
+  wallpaper.js          wallpaper state, catalogue and storage
+  wallpaperapp.js       the window that picks one
   terminal.js           the shell
   apps.js               windowed apps
   main.js               wiring
@@ -119,18 +122,55 @@ Three, switchable in Settings or with `theme <name>` in the terminal:
 The canvas listens for a `radiel:theme` event and re-reads its palette, so the
 background repaints with everything else.
 
-## Cypher
+## Typefaces
 
-`cypher` in the terminal, or the switch in Settings, sets the whole interface
-in Lahai-Roi, a constructed script. It is a token swap too: `<html
-data-cypher="on">` puts that family first in `--font-ui`, `--font-title` and
-`--font-mono`.
+Eight display faces from Wuthering Waves, vendored from
+[aemeath-projects/wuwa-fonts](https://github.com/aemeath-projects/wuwa-fonts)
+(MIT). Pick one in Settings or with `cypher <name>` in the terminal; `cypher
+list` names them all and `cypher off` returns to the interface sans. Another
+token swap: `<html data-face="...">` puts that family first in `--font-ui`,
+`--font-title` and `--font-mono`.
 
-The face carries A-Z, a-z, 0-9, space, `%` and `.` and nothing else, which is
-the point of doing it this way. Every other character falls through to the
-next family in the stack, per glyph, so commas, colons and the taskbar clock
-stay readable while every word goes alien. `cypher off` puts it back, and the
-choice persists in `localStorage`.
+Every one of them is Latin-only and most carry no punctuation at all, which
+is the whole reason it is built this way rather than by replacing the stack.
+A character the face has no glyph for falls through to the family behind it,
+per glyph, so the interface never shows a single tofu box:
+
+| Face | Covers |
+|---|---|
+| Solaris Universal | letters, digits, `, . / : ; ( ) [ ]` |
+| Lahai-Roi | letters, digits, `%`, `.` |
+| Rinascita Ribbon | letters, digits |
+| Old Font | letters, `" ' , - . :` |
+| Federation | letters, `.` |
+| Ragunna, Septimont | letters |
+| Digital Tube | digits |
+
+Under Federation the taskbar clock stays sans, because Federation has no
+digits. That is the mechanism working, not a bug.
+
+## Wallpaper
+
+Modelled on how Wallpaper Engine stores one: each entry is a manifest -- id,
+title, type, source, preview, tags -- plus a typed `properties` schema that
+the picker renders into controls. Three types, matching its scene/video/web
+split as closely as a browser can:
+
+| Type | What it is |
+|---|---|
+| `scene` | the live aurora canvas, driven by `field.js` parameters |
+| `image` | a still, built in or supplied by the viewer |
+| `video` | a looping clip supplied by the viewer |
+
+Three scenes ship (Aurora, Nebula, Still Water) plus one still. Their preview
+swatches are built from the same `--field-a/b/c` tokens the canvas reads, so
+a preview cannot promise a wallpaper the theme would not actually produce.
+
+Drop in an image or a video, or pick one, and it is yours. Every wallpaper
+exposes Blur and Dim; video adds Mute and Speed. The choice and the property
+values live in `localStorage`; the files themselves are Blobs, so they live
+in IndexedDB, which `localStorage` would not survive. `wallpaper` in the
+terminal lists them and `wallpaper <id>` sets one.
 
 ## Accessibility
 

@@ -5,11 +5,12 @@
 import { ABOUT, EDUCATION, EXPERIENCE, ACTIVITIES, PROJECTS, NOTES, CONTACT, PROFILE } from './fs.js';
 import { mountTerminal } from './terminal.js';
 import { mountGames } from './games.js';
+import { mountWallpaper } from './wallpaperapp.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-export function makeApps({ setTheme, getTheme, setCypher, getCypher, reboot, openApp }) {
+export function makeApps({ setTheme, getTheme, setFace, getFace, FACES, wallpaper, reboot, openApp }) {
   return {
     about: {
       title: `About: ${PROFILE.name}`,
@@ -151,19 +152,28 @@ export function makeApps({ setTheme, getTheme, setCypher, getCypher, reboot, ope
       },
     },
 
+    wallpaper: {
+      title: 'Wallpaper',
+      width: 680,
+      height: 668,
+      render(body) {
+        return mountWallpaper(body, wallpaper);
+      },
+    },
+
     terminal: {
       title: `${PROFILE.user}@${PROFILE.host}: ~`,
       width: 740,
       height: 480,
       render(body) {
-        return mountTerminal(body, { openApp, setTheme, getTheme, setCypher, getCypher, reboot });
+        return mountTerminal(body, { openApp, setTheme, getTheme, setFace, getFace, FACES, wallpaper, reboot });
       },
     },
 
     settings: {
       title: 'Settings',
       width: 580,
-      height: 486,
+      height: 648,
       render(body) {
         body.innerHTML = `
           <div class="pane">
@@ -182,14 +192,14 @@ export function makeApps({ setTheme, getTheme, setCypher, getCypher, reboot, ope
               </span>
             </div>
 
-            <div class="setting">
+            <div class="setting setting--stack">
               <span class="setting__label">
-                <b>Cypher</b>
-                <small>Sets every word in Lahai-Roi. Digits and punctuation stay as they are.</small>
+                <b>Typeface</b>
+                <small>Eight display faces from Wuthering Waves. Each is Latin-only, so
+                       anything it has no glyph for keeps the interface font.</small>
               </span>
-              <button class="switch" type="button" data-action="cypher"
-                      role="switch" aria-label="Cypher" aria-pressed="false"></button>
             </div>
+            <div class="faces" role="group" aria-label="Typeface"></div>
 
             <div class="setting">
               <span class="setting__label">
@@ -202,23 +212,48 @@ export function makeApps({ setTheme, getTheme, setCypher, getCypher, reboot, ope
             <div class="setting">
               <span class="setting__label">
                 <b>Reset</b>
-                <small>Clears the saved theme, cypher, high scores and the "intro already played" flag.</small>
+                <small>Clears the saved theme, typeface, wallpaper, high scores and the "intro already played" flag.</small>
               </span>
               <button class="btn" type="button" data-action="reset">Clear data</button>
             </div>
           </div>`;
 
         const swatches = [...body.querySelectorAll('.swatch')];
-        const cypherBtn = body.querySelector('[data-action="cypher"]');
+
+        const LABEL = {
+          'solaris-universal': ['Solaris Universal', 'letters, digits, punctuation'],
+          'lahai-roi': ['Lahai-Roi', 'letters, digits'],
+          'rinascita-ribbon': ['Rinascita Ribbon', 'letters, digits'],
+          'federation': ['Federation', 'letters only'],
+          'ragunna': ['Ragunna', 'letters only'],
+          'septimont': ['Septimont', 'letters only'],
+          'old-font': ['Old Font', 'letters only'],
+          'digital-tube': ['Digital Tube', 'digits only'],
+        };
+
+        const faces = body.querySelector('.faces');
+        faces.innerHTML = [['', ['Interface', 'the default sans']], ...FACES.map((f) => [f, LABEL[f]])]
+          .map(([id, [name, cover]]) => `
+            <button class="face" type="button" data-face="${esc(id)}" aria-pressed="false">
+              <span class="face__specimen" style="${id ? `font-family:'${esc(name.replace('Lahai-Roi', 'Lahai Roi'))}'` : ''}">Radiel 2026</span>
+              <span class="face__name">${esc(name)}</span>
+              <span class="face__cover">${esc(cover)}</span>
+            </button>`).join('');
+
         const sync = () => {
           const cur = getTheme();
           swatches.forEach((s) =>
             s.setAttribute('aria-pressed', String(s.dataset.theme === cur)));
-          cypherBtn.setAttribute('aria-pressed', String(getCypher()));
+          const face = getFace();
+          faces.querySelectorAll('.face').forEach((b) =>
+            b.setAttribute('aria-pressed', String(b.dataset.face === face)));
         };
         sync();
 
-        cypherBtn.addEventListener('click', () => { setCypher(!getCypher()); sync(); });
+        faces.addEventListener('click', (e) => {
+          const btn = e.target.closest('.face');
+          if (btn) { setFace(btn.dataset.face); sync(); }
+        });
 
         swatches.forEach((s) =>
           s.addEventListener('click', () => { setTheme(s.dataset.theme); sync(); }));
@@ -230,22 +265,25 @@ export function makeApps({ setTheme, getTheme, setCypher, getCypher, reboot, ope
           .addEventListener('click', (e) => {
             try {
               localStorage.removeItem('radiel.theme');
-              localStorage.removeItem('radiel.cypher');
+              localStorage.removeItem('radiel.face');
               localStorage.removeItem('radiel.games.best');
+              localStorage.removeItem('radiel.wallpaper');
+              localStorage.removeItem('radiel.wallpaper.props');
               sessionStorage.removeItem('radiel.booted');
             } catch { /* private mode: nothing to clear */ }
             setTheme('aurora');
-            setCypher(false);
+            setFace('');
+            wallpaper.apply('aurora');
             sync();
             e.currentTarget.textContent = 'Cleared';
             setTimeout(() => { e.currentTarget.textContent = 'Clear data'; }, 1400);
           });
 
         document.addEventListener('radiel:theme', sync);
-        document.addEventListener('radiel:cypher', sync);
+        document.addEventListener('radiel:face', sync);
         return () => {
           document.removeEventListener('radiel:theme', sync);
-          document.removeEventListener('radiel:cypher', sync);
+          document.removeEventListener('radiel:face', sync);
         };
       },
     },

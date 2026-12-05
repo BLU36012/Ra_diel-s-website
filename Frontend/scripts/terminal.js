@@ -13,7 +13,7 @@ import {
 
 const BOOT_AT = Date.now();
 
-export function mountTerminal(body, { openApp, setTheme, getTheme, setCypher, getCypher, reboot } = {}) {
+export function mountTerminal(body, { openApp, setTheme, getTheme, setFace, getFace, FACES, wallpaper, reboot } = {}) {
   body.innerHTML = `<div class="term"><div class="term__out"></div></div>`;
   const term = body.querySelector('.term');
   const out = body.querySelector('.term__out');
@@ -150,7 +150,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, setCypher, ge
       const groups = [
         ['moving around', 'ls  cd  pwd  cat  tree'],
         ['this site', 'about  projects  experience  education  notes  contact  resume  open'],
-        ['for fun', 'games  tetris  snake  cypher'],
+        ['for fun', 'games  tetris  snake  cypher  wallpaper'],
         ['the system', 'whoami  uname  neofetch  uptime  date  theme  reboot'],
         ['the shell', 'echo  history  clear  help  exit'],
       ];
@@ -276,7 +276,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, setCypher, ge
 
     open: (args) => {
       const name = (args[0] ?? '').toLowerCase();
-      const known = ['about', 'projects', 'experience', 'notes', 'games', 'settings', 'terminal'];
+      const known = ['about', 'projects', 'experience', 'notes', 'games', 'wallpaper', 'settings', 'terminal'];
       if (!known.includes(name)) {
         return print(`open: pick one of ${known.join(', ')}`, 'c-err');
       }
@@ -322,21 +322,51 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, setCypher, ge
 
     cypher: (args) => {
       const arg = (args[0] ?? '').toLowerCase();
-      if (arg && !['on', 'off', 'status'].includes(arg)) {
-        return print('cypher: usage: cypher [on|off|status]', 'c-err');
+      const all = FACES ?? [];
+      if (arg === 'list' || arg === '-l') {
+        print('Typefaces', 'c-head');
+        write(`  <span class="c-accent">${esc('interface'.padEnd(20))}</span>` +
+              `<span class="c-dim">the default sans</span>`);
+        for (const f of all) write(`  <span class="c-accent">${esc(f.padEnd(20))}</span>`);
+        print('');
+        return print('`cypher <name>` to set one, `cypher off` for the default.', 'c-dim');
       }
-      if (arg === 'status') {
-        return print(`cypher is ${getCypher?.() ? 'on' : 'off'}`);
+      if (arg === 'status' || arg === '') {
+        const cur = getFace?.();
+        return print(`cypher: ${cur || 'off (interface sans)'}`);
       }
-      const next = arg ? arg === 'on' : !getCypher?.();
-      setCypher?.(next);
-      if (next) {
-        print('Lahai-Roi applied to every surface.', 'c-accent');
-        print('The script has no comma, colon or hyphen; those stay as they were.', 'c-dim');
-        print('`cypher off` puts it back.', 'c-dim');
-      } else {
-        print('cypher off', 'c-accent');
+      if (arg === 'off' || arg === 'none' || arg === 'interface') {
+        setFace?.('');
+        return print('cypher off', 'c-accent');
       }
+      if (!all.includes(arg)) {
+        print(`cypher: no typeface called "${arg}"`, 'c-err');
+        return print(`try: ${all.join(', ')}`, 'c-dim');
+      }
+      setFace?.(arg);
+      print(`typeface set to ${arg}`, 'c-accent');
+      print('Latin only; anything it has no glyph for keeps the interface font.', 'c-dim');
+    },
+
+    wallpaper: (args) => {
+      const wp = wallpaper;
+      if (!wp) return print('wallpaper: not available', 'c-err');
+      const arg = (args[0] ?? '').toLowerCase();
+      if (!arg || arg === 'list' || arg === '-l') {
+        print('Wallpapers', 'c-head');
+        for (const w of wp.list()) {
+          const mark = w.id === wp.current() ? '*' : ' ';
+          write(`  <span class="c-accent">${esc(mark)} ${esc(w.id.padEnd(18))}</span>` +
+                `<span class="c-dim">${esc(w.type.padEnd(7))}</span>${esc(w.title)}`);
+        }
+        print('');
+        return print('`wallpaper <id>` to set one, or open the Wallpaper window to add your own.', 'c-dim');
+      }
+      if (!wp.list().some((w) => w.id === arg)) {
+        return print(`wallpaper: no wallpaper called "${arg}". Try \`wallpaper list\`.`, 'c-err');
+      }
+      wp.apply(arg);
+      print(`wallpaper set to ${arg}`, 'c-accent');
     },
 
     games: (args) => {
@@ -362,7 +392,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, setCypher, ge
       ].join('\n');
       const info = [
         [`${PROFILE.user}@${PROFILE.host}`, ''],
-        ['OS', 'radiel-os (web)'],
+        ['OS', `${PROFILE.os} (web)`],
         ['User', PROFILE.name],
         ['Kernel', PROFILE.kernel],
         ['Shell', PROFILE.shell],
@@ -404,6 +434,8 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, setCypher, ge
   CMDS.cv = CMDS.resume;
   CMDS.tetris = () => CMDS.games(['tetris']);
   CMDS.snake = () => CMDS.games(['snake']);
+  CMDS.font = CMDS.cypher;
+  CMDS.wp = CMDS.wallpaper;
 
   function run(raw) {
     const line = raw.trim();
@@ -423,7 +455,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, setCypher, ge
 
   /* ---- first paint ------------------------------------------------- */
 
-  write(`<span class="c-head">radiel-os</span> <span class="c-dim">${esc(PROFILE.kernel)}</span>`);
+  write(`<span class="c-head">${esc(PROFILE.os)}</span> <span class="c-dim">${esc(PROFILE.kernel)}</span>`);
   print(`${PROFILE.name}, ${PROFILE.title}`, 'c-dim');
   print('Type `help` for the command list, or `projects` to see what I have built.', 'c-dim');
   print('');

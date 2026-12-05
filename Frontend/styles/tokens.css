@@ -3,12 +3,68 @@
    The whole UI is themed from here; Settings swaps [data-theme] on <html>.
    ------------------------------------------------------------------ */
 
-/* Lahai-Roi: a constructed script. It carries A-Z, a-z, 0-9, space,
-   "%" and "."; everything else falls through to the next family in the
-   stack per glyph, which is why `cypher` keeps commas and clocks legible. */
+/* The Wuthering Waves display faces, from aemeath-projects/wuwa-fonts
+   (MIT). Each is Latin-only and most carry no punctuation at all, which
+   is the whole reason the typeface picker leans on per-glyph fallback:
+   a character the face has no glyph for is drawn by the next family in
+   the stack instead of turning into tofu.
+
+   Coverage, as shipped:
+     Solaris Universal  0-9 A-Z a-z , . / : ; ( ) [ ]
+     Lahai-Roi          0-9 A-Z a-z % .  (plus some Greek)
+     Rinascita Ribbon   0-9 A-Z a-z
+     Old Font           A-Z a-z " ' , - . :        (no digits)
+     Federation         A-Z a-z .                  (no digits)
+     Ragunna            A-Z a-z                    (no digits)
+     Septimont          A-Z a-z                    (no digits)
+     Digital Tube       0-9                        (digits only)
+   ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Solaris Universal";
+  src: url("../assets/fonts/solaris-universal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Digital Tube";
+  src: url("../assets/fonts/digital-tube.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Rinascita Ribbon";
+  src: url("../assets/fonts/rinascita-ribbon.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Old Font";
+  src: url("../assets/fonts/old-font.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
 @font-face {
   font-family: "Lahai Roi";
-  src: url("../assets/fonts/lahai-roi.ttf") format("truetype");
+  src: url("../assets/fonts/lahai-roi.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Ragunna";
+  src: url("../assets/fonts/ragunna.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Septimont";
+  src: url("../assets/fonts/septimont.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Federation";
+  src: url("../assets/fonts/federation.woff2") format("woff2");
+  font-weight: 400;
   font-display: swap;
 }
 
@@ -42,7 +98,7 @@
   --radius-sm: 6px;
 
   --font-ui:    "Segoe UI", Inter, -apple-system, system-ui, "Helvetica Neue", sans-serif;
-  --font-title: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-title: "Segoe UI Variable Display", "Segoe UI", Inter, -apple-system, system-ui, "Helvetica Neue", sans-serif;
   --font-mono:  "Cascadia Code", "JetBrains Mono", Consolas, "SF Mono", ui-monospace, monospace;
 
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -80,15 +136,23 @@
   --field-c: #333d4c;
 }
 
-/* `cypher` in the terminal, or the switch in Settings. Only the first
-   family of each stack changes, so punctuation the script has no glyph
-   for keeps rendering from the family behind it. */
-:root[data-cypher="on"] {
-  --font-ui:    "Lahai Roi", "Segoe UI", Inter, -apple-system, system-ui, sans-serif;
-  --font-title: "Lahai Roi", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-mono:  "Lahai Roi", "Cascadia Code", Consolas, ui-monospace, monospace;
-  letter-spacing: .02em;
+/* The typeface picker. `--display` is empty by default, so each stack
+   starts at its real first choice; choosing a face puts it in front of
+   all three and every glyph it lacks falls through behind it. */
+:root[data-face] {
+  --font-ui:    var(--display), "Segoe UI", Inter, -apple-system, system-ui, sans-serif;
+  --font-title: var(--display), "Segoe UI Variable Display", "Segoe UI", Inter, system-ui, sans-serif;
+  --font-mono:  var(--display), "Cascadia Code", Consolas, ui-monospace, monospace;
+  letter-spacing: .015em;
 }
+:root[data-face="solaris-universal"] { --display: "Solaris Universal"; }
+:root[data-face="digital-tube"]      { --display: "Digital Tube"; }
+:root[data-face="rinascita-ribbon"]  { --display: "Rinascita Ribbon"; }
+:root[data-face="old-font"]          { --display: "Old Font"; }
+:root[data-face="lahai-roi"]         { --display: "Lahai Roi"; }
+:root[data-face="ragunna"]           { --display: "Ragunna"; }
+:root[data-face="septimont"]         { --display: "Septimont"; }
+:root[data-face="federation"]        { --display: "Federation"; }
 
 /* The shared gradient <defs>. Present for every icon to reference,
    never laid out. */

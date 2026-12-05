@@ -46,7 +46,7 @@
      so the icons never run under the taskbar on a short window */
   grid-auto-flow: column;
   grid-template-rows: repeat(auto-fill, 88px);
-  max-height: calc(100% - 110px);
+  max-height: calc(100% - 44px);
 }
 
 .dicon {
