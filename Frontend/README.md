@@ -23,6 +23,7 @@ styles/
   apps.css              app interiors
   games.css             the Games window
   wallpaper.css         the wall layer and its picker
+  search.css            the Search window and the Reader
 assets/fonts/           eight Wuthering Waves display faces
 assets/img/             favicon and the built-in still
 scripts/
@@ -35,6 +36,8 @@ scripts/
   games.js              Tetris and Snake
   wallpaper.js          wallpaper state, catalogue and storage
   wallpaperapp.js       the window that picks one
+  search.js             the search engine: providers, sanitiser, documents
+  searchapp.js          the Search window and the Reader window
   terminal.js           the shell
   apps.js               windowed apps
   main.js               wiring
@@ -103,6 +106,25 @@ the start menu, from Settings, or with `reboot` in the terminal.
   `localStorage` and buffers two turns so a fast corner is never swallowed.
   Keys are bound to the board, not the document, so an open terminal keeps its
   own keystrokes.
+- **Search**: a small search engine over four public, key-free,
+  CORS-enabled APIs, queried from the page with no backend and no proxy:
+  Wikipedia, Stack Overflow and Hacker News for results, DuckDuckGo for the
+  summary above them. That constraint is what picked the sources; Google's
+  results cannot be read from a static page. Sources resolve independently
+  and fill their own group as they land, so one being slow or rate-limited
+  never holds up the rest. `search <topic>` in the terminal drives the window
+  whether or not it is already open.
+- **Reader**: the point of the pair. Opening a result does not hand you to
+  another browser: it opens as a window on this desktop, with its own back
+  stack, its own taskbar entry, and one explicit link out for when you do
+  want to leave. Wikipedia arrives as plain text and is rebuilt into prose
+  here; Stack Overflow brings the question and its three highest-voted
+  answers; Hacker News brings the thread itself, flattened to four levels and
+  capped at ninety comments so a huge thread cannot stall the window.
+  Author-written HTML from Stack Overflow and Hacker News is parsed into an
+  inert document and rebuilt against an allow list before it reaches the page
+  (see `sanitize` in `search.js`). Every request goes out with no referrer,
+  so the sites being searched never learn which page the search came from.
 - **Terminal**: `help` lists the commands. Tab completes against both the
   command table and the virtual filesystem, Up/Down walks history, Ctrl+L
   clears. Ctrl+` opens a new one from anywhere.

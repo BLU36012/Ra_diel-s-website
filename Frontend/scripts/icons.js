@@ -72,7 +72,23 @@ export const ICONS = {
     <path d="M5.4 19.1l5.1-4.3 4.2 3.5 4.6-5.2 7.3 7.4v2.4a1.6 1.6 0 0 1-1.6 1.6H7a1.6 1.6 0 0 1-1.6-1.6Z" class="i-back--a2"/>
     <circle cx="11.2" cy="12.4" r="1.9" fill="url(#g-paper)"/>`,
 
+  /* Search -- a magnifier. A globe reads as mush at 20px; the lens does
+     not, and it is what Windows puts in the taskbar for the same job.
+     One material, not two planes: a magnifier is a single object, and a
+     darker handle simply vanished against the desktop. The handle is a
+     capsule laid along the lens's own 45-degree axis and drawn first,
+     so the ring covers the joint. */
+  search: `
+    <rect x="23.2" y="12.1" width="9" height="4.6" rx="2.3" transform="rotate(45 14.4 14.4)" fill="url(#g-accent)"/>
+    <path d="M14.4 3a11.4 11.4 0 1 0 0 22.8 11.4 11.4 0 0 0 0-22.8Zm0 4.8a6.6 6.6 0 1 1 0 13.2 6.6 6.6 0 0 1 0-13.2Z" fill="url(#g-accent)"/>`,
+
   /* ---- chrome ---------------------------------------------------- */
+
+  back: `<path d="M19.6 6.8 10.4 16l9.2 9.2" class="i-stroke i-stroke--chrome"/>`,
+
+  external: `
+    <path d="M25 17.6v5.8a2.6 2.6 0 0 1-2.6 2.6H8.6A2.6 2.6 0 0 1 6 23.4V9.6A2.6 2.6 0 0 1 8.6 7h5.8" class="i-stroke i-stroke--chrome"/>
+    <path d="M19.4 6.4h6.2v6.2M25.2 6.8 15 17" class="i-stroke i-stroke--chrome"/>`,
 
   /* The mark: a rhombus, the same one the intro counts down with. */
   logo: `<path d="M16 2.4 29.6 16 16 29.6 2.4 16Z" fill="url(#g-accent)"/>`,
@@ -106,6 +122,7 @@ export const NAV = [
   { id: 'projects', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
   { id: 'terminal', label: 'Terminal' },
+  { id: 'search', label: 'Search' },
   { id: 'notes', label: 'Notes' },
   { id: 'games', label: 'Games' },
   { id: 'wallpaper', label: 'Wallpaper' },

@@ -82,6 +82,18 @@ export class WindowManager {
     task.textContent = title;
 
     const win = { id, el, task, body, cleanup: null, onClose };
+
+    /* Apps whose subject changes while they are open -- the Reader is
+       the one -- retitle themselves through this rather than reaching
+       into the chrome. The bar, the taskbar and the accessible name all
+       move together, so they cannot drift apart. */
+    win.setTitle = (next) => {
+      const text = String(next ?? '').trim() || title;
+      el.setAttribute('aria-label', text);
+      el.querySelector('.window__title').textContent = text;
+      task.textContent = text;
+    };
+
     this.windows.set(id, win);
 
     this.root.appendChild(el);

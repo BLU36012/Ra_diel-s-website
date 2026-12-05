@@ -6,6 +6,7 @@ import { ABOUT, EDUCATION, EXPERIENCE, ACTIVITIES, PROJECTS, NOTES, CONTACT, PRO
 import { mountTerminal } from './terminal.js';
 import { mountGames } from './games.js';
 import { mountWallpaper } from './wallpaperapp.js';
+import { mountSearch, mountReader } from './searchapp.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -158,6 +159,26 @@ export function makeApps({ setTheme, getTheme, setFace, getFace, FACES, wallpape
       height: 668,
       render(body) {
         return mountWallpaper(body, wallpaper);
+      },
+    },
+
+    search: {
+      title: 'Search',
+      width: 720,
+      height: 600,
+      render(body) {
+        return mountSearch(body, { openApp });
+      },
+    },
+
+    /* Not in NAV: the Reader has no desktop tile because it only ever
+       opens with something already in it, handed over by Search. */
+    reader: {
+      title: 'Reader',
+      width: 780,
+      height: 620,
+      render(body, win) {
+        return mountReader(body, { win, openApp });
       },
     },
 

@@ -150,6 +150,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, setFace, getF
       const groups = [
         ['moving around', 'ls  cd  pwd  cat  tree'],
         ['this site', 'about  projects  experience  education  notes  contact  resume  open'],
+        ['the internet', 'search'],
         ['for fun', 'games  tetris  snake  cypher  wallpaper'],
         ['the system', 'whoami  uname  neofetch  uptime  date  theme  reboot'],
         ['the shell', 'echo  history  clear  help  exit'],
@@ -276,7 +277,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, setFace, getF
 
     open: (args) => {
       const name = (args[0] ?? '').toLowerCase();
-      const known = ['about', 'projects', 'experience', 'notes', 'games', 'wallpaper', 'settings', 'terminal'];
+      const known = ['about', 'projects', 'experience', 'notes', 'search', 'games', 'wallpaper', 'settings', 'terminal'];
       if (!known.includes(name)) {
         return print(`open: pick one of ${known.join(', ')}`, 'c-err');
       }
@@ -369,6 +370,18 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, setFace, getF
       print(`wallpaper set to ${arg}`, 'c-accent');
     },
 
+    search: (args) => {
+      const query = args.join(' ').trim();
+      openApp?.('search');
+      if (!query) {
+        print('Opening Search…', 'c-dim');
+        return print('`search <topic>` goes straight to the results.', 'c-dim');
+      }
+      // The window reads this whether it was already open or just opened.
+      document.dispatchEvent(new CustomEvent('radiel:search', { detail: query }));
+      print(`Searching for ${query}…`, 'c-dim');
+    },
+
     games: (args) => {
       const pick = (args[0] ?? '').toLowerCase();
       if (pick && !['tetris', 'snake'].includes(pick)) {
@@ -436,6 +449,7 @@ export function mountTerminal(body, { openApp, setTheme, getTheme, setFace, getF
   CMDS.snake = () => CMDS.games(['snake']);
   CMDS.font = CMDS.cypher;
   CMDS.wp = CMDS.wallpaper;
+  CMDS.web = CMDS.search;
 
   function run(raw) {
     const line = raw.trim();

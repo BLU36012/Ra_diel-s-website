@@ -86,6 +86,7 @@ export const ACTIVITIES = [
 ];
 
 const GH = 'https://github.com/BLU36012';
+const BITBUCKET = 'https://bitbucket.org/sml3/cse216_sp26_team_11/src/main/';
 
 export const PROJECTS = [
   {
@@ -139,14 +140,14 @@ export const PROJECTS = [
   {
     slug: 'file-sharing',
     name: 'File-Sharing & Messaging Platform',
-    repo: null,
+    repo: BITBUCKET,
     year: '2026',
     status: 'complete',
     desc: 'Full-stack web application for file sharing and messaging, built across a semester of Software Engineering. Java (Javalin) REST backend, Google Cloud Storage for files, PostgreSQL for everything else.',
     detail: [
       'Served as project manager in an Agile/Scrum team: Jira Kanban boards, sprint planning, and a project charter and demos delivered to prospective customers.',
       'Set up CI/CD with Gradle and deployed to Dokku.',
-      'Private repository, hosted on Bitbucket rather than GitHub.',
+      'Hosted on Bitbucket rather than GitHub, as the course required. The repository is team-restricted, so the link asks for a Bitbucket login.',
     ],
     tags: ['Java', 'Javalin', 'PostgreSQL', 'GCP', 'Agile'],
   },
@@ -248,6 +249,7 @@ export const PROJECTS = [
 
 export const CONTACT = [
   ['GitHub', 'https://github.com/BLU36012', '@BLU36012'],
+  ['Bitbucket', BITBUCKET, 'sml3/cse216_sp26_team_11'],
   ['Email', 'mailto:rw578091@gmail.com', 'rw578091@gmail.com'],
   ['School', 'mailto:ryw229@lehigh.edu', 'ryw229@lehigh.edu'],
   ['Based in', null, 'Bethlehem, PA'],
