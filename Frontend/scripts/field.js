@@ -34,6 +34,7 @@ const MIN_SCALE = 0.25;
 const BLOB_SPRITE = 256;
 const MOTE_SPRITE = 16;   /* motes draw at 2-7px; a bigger sprite is pure minify cost */
 const FPS = 30;
+const FRAME_SLOP = 4;   /* tolerance so the cap locks to the refresh rate */
 
 const reduceMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -94,7 +95,12 @@ export function startField(canvas, {
   let gain = intensity;
 
   const still = reduceMotion();
-  const minDelta = 1000 / FPS;
+  /* A hair under the true interval. At exactly 1000/FPS the comparison
+     sits on a knife edge against a 60Hz display, where two frames are
+     also exactly 33.333ms, so rounding alone decides whether a frame
+     draws. That alternates 33ms and 50ms gaps, which reads as judder.
+     The slack makes the cap land on a whole number of display frames. */
+  const minDelta = 1000 / FPS - FRAME_SLOP;
 
   // ---- baked once, here, while the loading screen is still on top ----
   let palette = readPalette();
