@@ -172,7 +172,15 @@ body {
   overflow: hidden;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  /* A caret belongs only where text is typed. Caret browsing, a focusable
+     region, or a pane the pointer lands in can otherwise blink a line into
+     a surface that accepts no input, which reads as a bug. Hidden here and
+     handed back below to the fields that are actually typed into -- the
+     property inherits, and a direct match always beats an inherited one. */
+  caret-color: transparent;
 }
+
+:where(input, textarea, [contenteditable]) { caret-color: var(--accent); }
 
 /* Visually hidden but still announced. */
 .stage__srtitle {
