@@ -178,9 +178,34 @@ body {
      handed back below to the fields that are actually typed into -- the
      property inherits, and a direct match always beats an inherited one. */
   caret-color: transparent;
+  /* An OS chrome is pressed, not read: dragging across a tile, a window
+     bar or a pane should move or do nothing, never leave a blue smear.
+     Selection is handed back below to the one place it is the point. */
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-:where(input, textarea, [contenteditable]) { caret-color: var(--accent); }
+:where(input, textarea, [contenteditable]) {
+  caret-color: var(--accent);
+  /* A field you type into has to stay editable: click-drag, double-click
+     to fix a word, shift-arrow. That is editing, not highlighting a page. */
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Search results and the Reader are prose. Copying a quote, a command or
+   a link out of them is the whole point, so selection lives on here. */
+.srch, .read {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Where a highlight can happen, it wears the accent rather than the
+   browser's blue. */
+::selection {
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
+  color: var(--text);
+}
 
 /* Visually hidden but still announced. */
 .stage__srtitle {
